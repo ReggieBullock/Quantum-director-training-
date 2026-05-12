@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Safe Solutions — Director Certification Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020b14;
+    --surface: #071828;
+    --surface2: #0d2438;
+    --border: #1a3a55;
+    --accent: #00d4ff;
+    --accent2: #7b2fff;
+    --accent3: #00ff9d;
+    --warn: #ff6b35;
+    --text: #e8f4fd;
+    --text-muted: #6b9db8;
+    --text-dim: #3a6a8a;
+    --gold: #ffd700;
+    --red: #ff3366;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .shell { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 48px 32px 80px; }
+
+  /* HEADER */
+  .exam-header {
+    text-align: center;
+    padding: 48px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .exam-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(123,47,255,0.15), rgba(0,212,255,0.1));
+    border: 1px solid rgba(123,47,255,0.4);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #b388ff;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .exam-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .exam-title span { color: var(--accent); }
+  .exam-sub { color: var(--text-muted); font-size: 15px; margin-bottom: 28px; }
+  .exam-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .exam-meta strong { color: var(--accent); }
+
+  /* TIMER BAR */
+  .timer-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 -32px 40px;
+    padding: 12px 32px;
+  }
+  .timer-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  .timer-value { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: 3px; }
+  .timer-value.warn { color: var(--warn); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .q-progress { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0 32px;
+  }
+  .section-divider .sd-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s;
+  }
+  .q-card.answered { border-color: rgba(0,212,255,0.3); }
+  .q-card.correct-card { border-color: var(--accent3); }
+  .q-card.wrong-card { border-color: var(--red); }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .q-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    background: rgba(123,47,255,0.15);
+    color: #b388ff;
+    letter-spacing: 1px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .q-scenario {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); color: var(--text); background: rgba(0,212,255,0.04); }
+  .opt-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    width: 18px;
+    margin-top: 1px;
+  }
+  .opt.selected { border-color: var(--accent); background: rgba(0,212,255,0.08); }
+  .opt.selected .opt-letter { color: var(--accent); }
+  .opt.correct { border-color: var(--accent3) !important; background: rgba(0,255,157,0.08) !important; color: var(--accent3) !important; }
+  .opt.correct .opt-letter { color: var(--accent3) !important; }
+  .opt.wrong { border-color: var(--red) !important; background: rgba(255,51,102,0.08) !important; color: var(--red) !important; }
+  .opt.wrong .opt-letter { color: var(--red) !important; }
+  .opt:disabled { cursor: default; }
+
+  .q-feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.correct-fb { background: rgba(0,255,157,0.06); border: 1px solid rgba(0,255,157,0.2); color: var(--accent3); }
+  .q-feedback.wrong-fb { background: rgba(255,51,102,0.06); border: 1px solid rgba(255,51,102,0.2); color: #ff8fa3; }
+  .q-feedback .explain { color: var(--text-muted); margin-top: 6px; font-size: 13px; }
+
+  /* SUBMIT */
+  .submit-area {
+    text-align: center;
+    padding: 48px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  .submit-info { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+  .btn {
+    padding: 16px 48px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-primary:hover { background: #33ddff; box-shadow: 0 0 30px rgba(0,212,255,0.3); }
+  .btn-primary:disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; }
+
+  /* RESULTS */
+  #results-panel { display: none; }
+  .results-hero {
+    text-align: center;
+    padding: 60px 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 40px;
+  }
+  .score-ring {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--border);
+    position: relative;
+  }
+  .score-ring.pass { border-color: var(--accent3); box-shadow: 0 0 40px rgba(0,255,157,0.2); }
+  .score-ring.fail { border-color: var(--red); box-shadow: 0 0 40px rgba(255,51,102,0.2); }
+  .score-pct { font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800; line-height: 1; }
+  .score-pct.pass { color: var(--accent3); }
+  .score-pct.fail { color: var(--red); }
+  .score-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .results-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+  .results-sub { color: var(--text-muted); margin-bottom: 24px; }
+  .results-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .results-stats span strong { color: var(--text); display: block; font-size: 20px; margin-bottom: 4px; }
+
+  /* CERTIFICATE */
+  #certificate {
+    background: linear-gradient(135deg, #071828, #0d2438);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    padding: 60px;
+    text-align: center;
+    margin: 40px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  #certificate::before {
+    content: '⚛';
+    position: absolute;
+    top: 20px; right: 30px;
+    font-size: 120px;
+    opacity: 0.04;
+    line-height: 1;
+  }
+  .cert-header {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .cert-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .cert-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 20px;
+    text-shadow: 0 0 30px rgba(255,215,0,0.3);
+  }
+  .cert-desc {
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 500px;
+    margin: 0 auto 28px;
+    line-height: 1.7;
+  }
+  .cert-credential {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .cert-divider {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 28px auto;
+  }
+  .cert-badges {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .cert-badge {
+    padding: 6px 14px;
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 100px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  /* REVIEW TABLE */
+  .review-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 13px; }
+  .review-table th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+  .review-table td { padding: 10px 14px; border-bottom: 1px solid rgba(26,58,85,0.4); vertical-align: top; color: var(--text-muted); }
+  .tag-c { color: var(--accent3); font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
+  .tag-w { color: var(--red); font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div style="margin-bottom:16px;"><a href="index.html" style="font-family:'Space Mono',monospace;font-size:11px;color:#6b9db8;text-decoration:none;letter-spacing:2px;">← BACK TO TRAINING</a></div>
+  <div class="exam-header">
+    <div class="exam-badge">◈ DIRECTOR CERTIFICATION EXAMINATION</div>
+    <div class="exam-title">Quantum Safe Solutions<br><span>Certification Exam</span></div>
+    <p class="exam-sub">Director of Quantum Safe Solutions · Square Peg Consulting</p>
+    <div class="exam-meta">
+      <span><strong>40</strong> Questions</span>
+      <span><strong>75 min</strong> Time Limit</span>
+      <span><strong>80%</strong> Pass Score (32/40)</span>
+      <span><strong>4</strong> Domains</span>
+    </div>
+  </div>
+
+  <div class="timer-bar">
+    <div>
+      <div class="timer-label">TIME REMAINING</div>
+      <div class="timer-value" id="timer">75:00</div>
+    </div>
+    <div class="q-progress" id="q-progress">0 / 40 answered</div>
+  </div>
+
+  <div id="exam-body">
+    <!-- Questions rendered by JS -->
+  </div>
+
+  <div class="submit-area" id="submit-area">
+    <p class="submit-info" id="submit-info">Answer all questions before submitting.</p>
+    <button class="btn btn-primary" id="submit-btn" onclick="submitExam()" disabled>SUBMIT EXAM</button>
+  </div>
+
+  <div id="results-panel"></div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+
+  // ===== DOMAIN 1: QUANTUM THREAT LANDSCAPE (Q1–10) =====
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "Which algorithm enables a quantum computer to break RSA and Elliptic Curve Cryptography (ECC)?",
+    opts: ["Grover's Algorithm","Shor's Algorithm","Diffie-Hellman Key Exchange","Bernstein-Vazirani Algorithm"],
+    correct: 1,
+    explain: "Shor's Algorithm solves integer factorization and discrete logarithm problems efficiently on a quantum computer, breaking RSA, ECC, and Diffie-Hellman. Grover's Algorithm affects symmetric cryptography by halving effective key strength." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "Grover's Algorithm reduces the effective security of AES-128 to approximately the equivalent of which classical key size?",
+    opts: ["32-bit","64-bit","96-bit","112-bit"],
+    correct: 1,
+    explain: "Grover's Algorithm provides a quadratic speedup, halving the effective bit security of symmetric algorithms. AES-128 → 64-bit equivalent. This is why AES-256 is recommended for quantum-era security (256÷2 = 128-bit equivalent)." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "A foreign intelligence service intercepts and stores encrypted TLS traffic from a federal agency today, with the intent to decrypt it once a capable quantum computer exists. What is this attack called?",
+    opts: ["Replay Attack","Side-Channel Attack","Harvest-Now-Decrypt-Later (HNDL)","Man-in-the-Middle (MitM)"],
+    correct: 2,
+    explain: "HNDL (Harvest-Now-Decrypt-Later) is the practice of collecting encrypted data today while it cannot be decrypted, storing it until a CRQC becomes available. It is why PQC migration is urgent even before a quantum computer can break encryption in real time." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "What is a Cryptographically Relevant Quantum Computer (CRQC)?",
+    opts: ["Any quantum computer with more than 100 qubits","A quantum computer capable of running Shor's Algorithm at scale to break current public-key cryptography","A classical computer enhanced with quantum random number generation","A quantum computer used exclusively for government intelligence operations"],
+    correct: 1,
+    explain: "A CRQC is defined by its capability — specifically the ability to run Shor's Algorithm effectively against real-world key sizes (e.g., RSA-2048). Current quantum computers are not yet CRQCs but the intelligence community plans on this capability emerging between 2030–2040." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    scenario: "You are briefing the DOW Chief Information Security Officer on why the quantum audit needs to start now rather than in 5 years.",
+    text: "Which argument most directly supports immediate action rather than waiting?",
+    opts: ["Quantum computers will be commercially available within 2 years","HNDL attacks mean classified data being transmitted today may be decrypted in the future, making current traffic retroactively vulnerable","The cost of PQC algorithms is lower now than it will be in 5 years","Federal budget cycles require 5-year planning horizon commitments"],
+    correct: 1,
+    explain: "The HNDL argument is the most compelling reason for immediate action — current data is already at risk even before a CRQC exists. This reframes quantum as a present-day security concern, not a future one." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "Which of the following cryptographic primitives is LEAST affected by quantum computing threats?",
+    opts: ["RSA-4096 digital signatures","ECDH key exchange over P-256","AES-256 symmetric encryption","Diffie-Hellman 2048-bit key exchange"],
+    correct: 2,
+    explain: "AES-256 is reduced from 256-bit to ~128-bit effective security by Grover's Algorithm — still considered secure. RSA, ECDH, and DH are all broken completely by Shor's Algorithm and require PQC replacement." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "What intelligence community body issued NSM-10, mandating federal quantum-safe migration?",
+    opts: ["CISA","NSA","The White House (Executive Office of the President)","NIST"],
+    correct: 2,
+    explain: "NSM-10 (National Security Memorandum 10) was issued by the White House in May 2022. NIST provides the standards (FIPS 203/204/205). NSA published CNSA 2.0. CISA provides operational guidance and advisories." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "Which category of federal data carries the HIGHEST HNDL risk and should be prioritized first in a cryptographic risk audit?",
+    opts: ["Public-facing web content served over TLS","30-day operational log files stored on internal servers","Long-term classified acquisition records and intelligence sources and methods","Employee payroll data encrypted at rest with AES-256"],
+    correct: 2,
+    explain: "Data longevity and classification sensitivity are the primary HNDL risk factors. Long-term classified records (intelligence sources, weapons acquisition) remain sensitive for decades — exactly the window in which a CRQC could emerge. AES-256 data at rest is already quantum-resistant." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "At DARPA, you managed Special Access Program (SAP) environments. Why are SAP environments a particularly acute HNDL risk compared to standard classified networks?",
+    opts: ["SAP environments use older hardware that cannot run PQC algorithms","SAP data is classified at higher sensitivity levels with longer relevance lifespans, making it a premium HNDL target","SAP networks are always connected to the internet, increasing interception opportunities","SAP programs have no existing ISSM oversight"],
+    correct: 1,
+    explain: "SAP data typically involves the most sensitive national security information with the longest relevance window — sources, methods, capabilities. This makes it the highest-value HNDL target. The sensitivity × longevity combination places SAP environments at top priority for PQC migration." },
+
+  { domain: "Quantum Threat Landscape", module: "M1",
+    text: "Which of the following correctly describes the relationship between physical qubits and logical qubits in the context of breaking RSA-2048?",
+    opts: ["RSA-2048 requires approximately 4,000 physical qubits to break","RSA-2048 requires approximately 4,000 logical qubits, which would require millions of physical qubits due to error correction overhead","A 1:1 ratio exists between physical and logical qubits in current quantum hardware","RSA-2048 is already breakable by existing quantum computers at any qubit count"],
+    correct: 1,
+    explain: "Shor's Algorithm requires ~4,000 error-corrected logical qubits to break RSA-2048. Error correction overhead means each logical qubit requires thousands to millions of physical qubits. Current hardware has hundreds to thousands of physical qubits — not yet at CRQC capability." },
+
+  // ===== DOMAIN 2: PQC ALGORITHMS & FIPS STANDARDS (Q11–20) =====
+  { domain: "PQC Algorithms & FIPS Standards", module: "M2/M3",
+    text: "Which PQC algorithm family was completely broken by a classical attack in 2022?",
+    opts: ["Lattice-based (CRYSTALS-Kyber)","Hash-based (SPHINCS+)","Isogeny-based (SIKE)","Code-based (McEliece)"],
+    correct: 2,
+    explain: "SIKE (Supersingular Isogeny Key Encapsulation Mechanism) was broken in 2022 by a classical attack using elliptic curve isogeny mathematics — no quantum computer required. This demonstrates why aggressive diversification among PQC candidates was prudent, and why NIST did not standardize it." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "FIPS 203 (ML-KEM) is the PQC standard for which cryptographic function?",
+    opts: ["Digital signatures for PKI and code signing","Key encapsulation for establishing shared secrets","Hash-based authentication","Symmetric block cipher encryption"],
+    correct: 1,
+    explain: "FIPS 203 (ML-KEM, formerly CRYSTALS-Kyber) is a Key Encapsulation Mechanism — it establishes shared secrets for symmetric key derivation, replacing RSA-OAEP and ECDH in TLS, VPNs, and SSH." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "For a DOW system handling Top Secret communications, which ML-KEM parameter set is most appropriate?",
+    opts: ["ML-KEM-512 (NIST Level 1)","ML-KEM-768 (NIST Level 3)","ML-KEM-1024 (NIST Level 5)","ML-KEM-256 (NIST Level 0)"],
+    correct: 2,
+    explain: "ML-KEM-1024 provides NIST Security Level 5 — equivalent to AES-256 security — and is recommended by CNSA 2.0 for Top Secret / long-lived secret protection. ML-KEM-768 is appropriate for general federal use; ML-KEM-1024 for highest-sensitivity applications." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "A DOW system uses ECDSA P-256 for signing software updates before deployment. Which NIST standard should replace it?",
+    opts: ["FIPS 203 – ML-KEM","FIPS 205 – SLH-DSA or FIPS 204 – ML-DSA","FIPS 197 – AES","FIPS 180 – SHA-256"],
+    correct: 1,
+    explain: "ECDSA is a digital signature algorithm. FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) are the PQC replacement digital signature standards. FIPS 203 (ML-KEM) is for key encapsulation only. AES and SHA remain quantum-resistant." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "What is the key security advantage of SLH-DSA (FIPS 205) over ML-DSA (FIPS 204)?",
+    opts: ["SLH-DSA produces smaller signatures","SLH-DSA's security relies only on hash function properties, making it the most conservatively trusted option if lattice assumptions are later broken","SLH-DSA has faster signing operations","SLH-DSA is the only FIPS-approved PQC signature standard"],
+    correct: 1,
+    explain: "SLH-DSA (SPHINCS+) is hash-based — its security depends only on hash function properties (SHA-256/512), which have been extensively studied. If lattice-based algorithms (ML-DSA) are later found to have weaknesses, SLH-DSA provides the backup. Trade-off: larger signatures and slower signing." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M2",
+    text: "What is 'hybrid cryptography' in the context of PQC migration?",
+    opts: ["Using both symmetric and asymmetric encryption simultaneously","Combining a classical algorithm (RSA/ECC) and a PQC algorithm so that security holds if either remains unbroken","Running PQC algorithms on quantum hardware alongside classical systems","Splitting encryption keys between two different vendors"],
+    correct: 1,
+    explain: "Hybrid cryptography combines a classical and PQC algorithm in a single protocol. The session is secure if either algorithm remains unbroken. This is the recommended transition strategy endorsed by NIST SP 800-227 (draft), NSA, and major technology providers." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "ML-DSA digital signatures are significantly larger than ECDSA signatures. This has which practical implication for DOW infrastructure?",
+    opts: ["No impact — packet sizes are irrelevant at modern network speeds","Performance implications for high-throughput authentication systems and TLS certificate chains that must be factored into capacity planning","ML-DSA cannot be used in TLS because of packet size limits","Larger signatures mean slower key generation, not transmission impact"],
+    correct: 1,
+    explain: "ML-DSA signatures are ~2,400–4,600 bytes vs ECDSA's ~64 bytes. For high-volume authentication (web servers, VPN gateways) and certificate chains, this increased size affects handshake latency, bandwidth, and potentially MTU configurations. It must be assessed during DOW infrastructure planning." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M2",
+    text: "Which mathematical problem underpins the security of lattice-based PQC algorithms like ML-KEM and ML-DSA?",
+    opts: ["Integer factorization (basis of RSA)","Discrete logarithm problem (basis of ECC)","Learning With Errors (LWE) / Module-LWE — finding short vectors in high-dimensional lattices","Elliptic curve isogenies"],
+    correct: 2,
+    explain: "Lattice-based PQC algorithms like ML-KEM and ML-DSA are based on the hardness of the Learning With Errors (LWE) problem and its Module variant (MLWE). No efficient quantum algorithm is known to solve these problems, which is why they are the leading PQC candidates." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "When were FIPS 203, 204, and 205 officially finalized by NIST?",
+    opts: ["May 2022, upon issuance of NSM-10","January 2024, after the final public comment period","August 2024, marking the start of federal inventory obligations","December 2025, following interagency review"],
+    correct: 2,
+    explain: "NIST finalized FIPS 203, 204, and 205 in August 2024. This is significant because NSM-10 tied federal inventory obligations to finalization of NIST standards, meaning the inventory clock started in August 2024." },
+
+  { domain: "PQC Algorithms & FIPS Standards", module: "M3",
+    text: "For which use case is SLH-DSA (FIPS 205) most preferred over ML-DSA (FIPS 204)?",
+    opts: ["High-throughput web server TLS certificate issuance","Low-volume, highest-assurance signing such as root CA keys and offline signing operations","IoT device firmware updates requiring minimal signature size","Real-time authentication in zero-trust network environments"],
+    correct: 1,
+    explain: "SLH-DSA's conservative security basis (hash-only) makes it ideal for highest-assurance, low-volume signing — root CA keys, offline signing keys, long-term policy documents. Where signing speed and volume are priorities, ML-DSA is preferred." },
+
+  // ===== DOMAIN 3: COMPLIANCE, POLICY & RMF (Q21–30) =====
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "Which NSA publication establishes specific algorithm requirements and timelines for National Security Systems (NSS) migrating to post-quantum cryptography?",
+    opts: ["NSM-10","CNSA 2.0 (Commercial National Security Algorithm Suite 2.0)","NIST SP 800-53 Rev 6","CNSSI 1253"],
+    correct: 1,
+    explain: "CNSA 2.0 is the NSA's specific algorithm requirements document for National Security Systems. It establishes which PQC algorithms to use and migration timelines (e.g., TLS/VPN mandatory by 2033, software signing ready by 2025). NSM-10 is the broader executive mandate; NIST SP 800-53 and CNSSI 1253 are the control frameworks." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "Under CNSA 2.0, what is the target date for National Security Systems to have TLS and VPN migration to PQC completed (mandatory)?",
+    opts: ["2026","2028","2030","2033"],
+    correct: 3,
+    explain: "CNSA 2.0 sets 2033 as the mandatory date for TLS/VPN migration on National Security Systems, with 2026 as the initial deployment target. The DOW engagement should be scoped against these milestones." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "Which NIST SP 800-53 control is MOST directly relevant to the migration of key establishment algorithms from RSA/ECDH to ML-KEM?",
+    opts: ["AC-2 (Account Management)","SC-12 (Cryptographic Key Establishment and Management)","IR-4 (Incident Handling)","AU-12 (Audit Generation)"],
+    correct: 1,
+    explain: "SC-12 governs cryptographic key establishment and management — directly the domain of ML-KEM replacing RSA/ECDH for key encapsulation. SC-8 (Transmission Confidentiality) and IA-7 (Authentication) are also relevant to PQC, but SC-12 is the primary control for key establishment algorithm migration." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    scenario: "You are preparing an ATO package for a DOW system that has begun deploying hybrid TLS (classical + ML-KEM). The system's current SSP only reflects RSA-4096 for key establishment.",
+    text: "What is the correct RMF action?",
+    opts: ["No action needed — hybrid TLS is backward compatible so the ATO remains valid","Submit a system change request and update SC-12 control implementation in the SSP to reflect hybrid key establishment; obtain AO approval for significant change","Defer SSP update until the classical algorithm is fully removed from the hybrid configuration","Only update the POA&M to note the algorithm change is in progress"],
+    correct: 1,
+    explain: "Adding a new cryptographic algorithm constitutes a significant configuration change requiring SSP update and AO notification/approval. Your DARPA and FBI experience with ATO lifecycle management applies here — cryptographic changes are always security-relevant modifications requiring documentation." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "NIST SP 800-208 provides guidance specifically on which PQC-related topic?",
+    opts: ["Quantum random number generation","Stateful hash-based signature schemes (LMS and XMSS) — predecessor standards to SLH-DSA","Lattice-based key encapsulation standardization","Federal agency quantum computing acquisition"},
+    correct: 1,
+    explain: "NIST SP 800-208 provides recommendations for stateful hash-based signature schemes (LMS and XMSS). These are earlier hash-based signature standards that predate FIPS 205 (SLH-DSA). SP 800-208 is relevant for systems that may have implemented these earlier approaches." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "As Director at Square Peg, you advise DOW procurement on a new communications platform. Which PQC-related contractual requirement should be included?",
+    opts: ["Vendor must provide source code for all cryptographic implementations","Vendor must publish a documented PQC migration roadmap with specific algorithm support timelines","Vendor must achieve FIPS 140-3 validation before contract award","Vendor must be a US company with no foreign ownership"],
+    correct: 1,
+    explain: "CNSA 2.0 and federal acquisition guidance require that COTS vendors have documented PQC roadmaps. Requiring a published roadmap with specific timelines (ML-KEM/ML-DSA support dates, OpenSSL 3.x compatibility) is the appropriate contractual lever for ensuring vendor accountability in PQC migration." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "Your DARPA experience involved JSIG-governed systems. How does the JSIG (Joint Special Access Program Implementation Guide) intersect with PQC migration?",
+    opts: ["JSIG supersedes all NIST PQC requirements for SAP environments","JSIG applies CNSSI 1253 security controls to SAP environments; PQC migration for SAP systems must satisfy both JSIG requirements and CNSA 2.0 timelines","JSIG does not address cryptography — only physical security","SAP environments are exempt from PQC migration requirements due to their air-gapped nature"],
+    correct: 1,
+    explain: "JSIG applies CNSSI 1253 controls to Special Access Programs — it does not replace NIST/NSA requirements but adds SAP-specific requirements on top. PQC migration for SAP systems must satisfy the most stringent applicable requirements across JSIG, CNSSI 1253, CNSA 2.0, and NSM-10." },
+
+  { domain: "Compliance, Policy & RMF", module: "M4",
+    text: "A CBOM (Cryptographic Bill of Materials) is most analogous to which existing federal security artifact?",
+    opts: ["A Plan of Action and Milestones (POA&M)","A Software Bill of Materials (SBOM)","A System Security Plan (SSP)","A Security Control Traceability Matrix (SCTM)"],
+    correct: 1,
+    explain: "A CBOM is the cryptographic equivalent of a Software Bill of Materials (SBOM) — a structured inventory of cryptographic dependencies (algorithms, keys, certificates, libraries, protocols). Like SBOM for software components, CBOM enables visibility into cryptographic risk and migration scope." },
+
+  { domain: "Compliance, Policy & RMF", module: "M4",
+    text: "During your ACAS/Nessus scanning at DARPA and FBI, which type of finding would be MOST relevant to populating a cryptographic inventory for PQC planning?",
+    opts: ["Missing OS patches and CVEs","SSL/TLS weak cipher suite detection, certificate algorithm enumeration, and deprecated protocol identification","Failed login attempt detection","Open port enumeration and firewall gap analysis"],
+    correct: 1,
+    explain: "Nessus plugins for SSL/TLS cipher suites (weak algorithm detection), certificate analysis (RSA/ECC key sizes), and deprecated protocols (TLS 1.0/1.1) directly feed a cryptographic inventory. Your existing ACAS scanning infrastructure can be repurposed for CBOM population with appropriate plugin configuration." },
+
+  { domain: "Compliance, Policy & RMF", module: "M5",
+    text: "What is the significance of FIPS 140-3 in the context of PQC migration?",
+    opts: ["FIPS 140-3 replaces FIPS 203/204/205 for federal deployments","FIPS 140-3 is the validation standard for cryptographic modules — PQC implementations must achieve FIPS 140-3 validation before being used in federal systems","FIPS 140-3 defines the quantum-resistant algorithm parameter sets","FIPS 140-3 is only applicable to hardware security modules (HSMs)"],
+    correct: 1,
+    explain: "FIPS 140-3 is the cryptographic module validation standard (security testing and validation). Any PQC implementation deployed in federal systems must be in a FIPS 140-3 validated module. The CMVP (Cryptographic Module Validation Program) is actively working through PQC module validations." },
+
+  // ===== DOMAIN 4: OPERATIONS, AUDIT & DIRECTOR LEADERSHIP (Q31–40) =====
+  { domain: "Operations, Audit & Director Leadership", module: "M6/M8",
+    text: "What is the correct sequence for a PQC migration engagement at a federal agency?",
+    opts: ["Deploy ML-KEM → Inventory systems → Get ATO → Plan migration","Inventory (CBOM) → Risk-score assets → Plan migration → Pilot deployment → Full migration","Brief leadership → Train staff → Replace all RSA immediately → Document changes","Audit vendor roadmaps → Procure PQC hardware → Replace certificates → Update SSPs"],
+    correct: 1,
+    explain: "The correct sequence is: Discover (CBOM/inventory) → Plan (risk-scored roadmap) → Pilot (test environment) → Migrate (phased production rollout). Starting with deployment before inventory is a common but serious mistake — you cannot migrate what you haven't inventoried." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M8",
+    text: "During a DOW site visit, you discover a critical mission system running TLS 1.0 with RSA-1024 key exchange that system owners say 'cannot be changed without breaking the mission.' What is the correct Director-level response?",
+    opts: ["Accept the constraint — mission continuity takes priority over cryptographic risk","Document the finding in the CBOM as high-priority risk; work with system owners to identify a migration path and timeline; escalate to DOW leadership as a key risk requiring resource allocation","Immediately disable TLS 1.0 on the system to enforce compliance","Remove the system from the PQC migration scope since it cannot be changed"],
+    correct: 1,
+    explain: "This is a classic risk management scenario. The correct response: document it as high-risk (RSA-1024 + TLS 1.0 is a critical cryptographic weakness), engage stakeholders on a feasible migration path, and escalate to leadership with appropriate risk framing. Unilateral disabling or scope exclusion are both wrong." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M6",
+    text: "Your Ansible automation experience from the UN WFP is most applicable to which PQC migration task?",
+    opts: ["Building the initial CBOM from scratch","Developing the DOW executive briefing deck","Deploying updated TLS cipher suite configurations, certificate updates, and OpenSSL version upgrades across hundreds of endpoints at scale","Conducting physical data center walkthroughs"],
+    correct: 2,
+    explain: "Ansible excels at configuration management at scale — exactly what PQC cipher suite rollout requires. Updating Apache/Nginx TLS priority lists, pushing OpenSSL 3.x, rotating certificate configurations, and validating deployments across large environments are all core Ansible use cases." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M8",
+    text: "What is 'cryptographic agility' and why should all new DOW systems procured under your directorship require it?",
+    opts: ["The ability of PQC algorithms to run faster than RSA on modern hardware","Designing systems so cryptographic algorithms can be updated via configuration without architectural redesign — enabling migration to new standards without rebuilding systems","The government's flexibility to choose between multiple approved vendors","The ability to run encryption on quantum hardware as well as classical hardware"],
+    correct: 1,
+    explain: "Cryptographic agility means algorithms are abstracted to configuration parameters rather than hardcoded. The SHA-1 and 3DES transitions demonstrated that hardcoded algorithm dependencies required expensive, time-consuming system rebuilds. NSA now requires cryptographic agility as a design principle for new national security systems." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M7",
+    text: "How does your experience conducting Security Control Assessments (SCA) at UN WFP most directly apply to PQC migration?",
+    opts: ["SCAs verify physical security — unrelated to cryptography","SCA methodology — documenting control implementation, testing effectiveness, identifying gaps — is directly applicable to assessing PQC control implementation in SC-8, SC-12, and IA-7 during migration","SCAs only apply to classified systems; WFP was unclassified","The GDPR framework used at WFP supersedes NIST controls for PQC"],
+    correct: 1,
+    explain: "SCA methodology involves documenting how controls are implemented, testing whether they work, and identifying gaps — exactly the process for assessing PQC migration progress against NIST SP 800-53 controls SC-8, SC-12, and IA-7. Your WFP SCA experience translates directly to PQC compliance assessment." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M9",
+    text: "As Director, you identify that Square Peg currently has no staff with formal PQC engineering expertise. What is the most appropriate talent strategy?",
+    opts: ["Require all current staff to self-study and pass the NIST PQC practitioner exam within 30 days","Develop a tiered strategy: hire or partner for deep cryptographic engineering expertise while upskilling existing RMF/compliance staff on PQC policy and audit methodology","Outsource all technical PQC work to a subcontractor and maintain only program management capability","Wait until FIPS 203/204/205 are more widely deployed before investing in PQC expertise"],
+    correct: 1,
+    explain: "A tiered approach is the realistic and effective strategy. PQC cryptographic engineering requires specialized depth (lattice math, protocol implementation) that takes time to develop. Hiring or partnering for that depth while upskilling existing staff on the policy/audit layer (which they can learn) builds the full practice capability faster." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M9",
+    text: "Your Top Secret/SCI clearance with CI and Full Scope polygraphs provides which specific advantage to Square Peg's business development?",
+    opts: ["It legally requires Square Peg to pay you above market rate","It enables Square Peg to pursue National Security System (NSS) engagements that require cleared personnel, expanding addressable federal market beyond unclassified consulting work","It guarantees automatic contract awards under small business set-aside provisions","It allows Square Peg to bypass standard FAR procurement requirements"],
+    correct: 1,
+    explain: "Active TS/SCI with polygraphs enables access to classified environments and NSS engagements that competitors without cleared staff cannot bid. For a firm pivoting into quantum security (heavily NSS-focused), this is a significant business development differentiator that opens specific federal contracting lanes." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M8",
+    scenario: "During the DOW engagement, you discover the agency has 47 systems that each use a different custom-built application for authentication, with no centralized PKI. Each authentication system has its own RSA key pair.",
+    text: "What does this finding mean for PQC migration complexity?",
+    opts: ["Low complexity — each system is independent so they can be migrated separately without dependencies","High complexity — 47 separate migration tracks, each requiring individual assessment, certificate management, and SSP updates; centralized PKI modernization should be evaluated as a prerequisite","Medium complexity — RSA is the same algorithm across all systems so a single fix applies everywhere","The finding is irrelevant — authentication systems are not affected by quantum computing threats"],
+    correct: 1,
+    explain: "47 separate authentication systems with individual RSA key pairs means 47 separate migration efforts with no central leverage point. This should be flagged as a major risk and complexity driver in the CBOM report, with a recommendation to evaluate PKI consolidation as a prerequisite that reduces long-term migration complexity." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M6/M7",
+    text: "The Splunk SIEM platform you used at DARPA, FBI, and WFP can support PQC migration in which way?",
+    opts: ["Splunk can directly perform PQC key encapsulation on behalf of monitored systems","Splunk dashboards can be configured to track cryptographic inventory status, monitor TLS handshake cipher suite usage across the environment, and alert on systems still using deprecated algorithms during migration","Splunk replaces Nessus/ACAS for cryptographic vulnerability scanning","Splunk cannot be used in PQC migration programs due to FIPS compatibility requirements"],
+    correct: 1,
+    explain: "Splunk's value in PQC migration is monitoring and visibility — tracking which systems are still using RSA/ECC cipher suites in live TLS handshakes, dashboarding migration progress, and alerting on regression (systems reverting to deprecated algorithms). This extends your existing Splunk expertise into the quantum security mission." },
+
+  { domain: "Operations, Audit & Director Leadership", module: "M9/M10",
+    text: "A DOW program manager states: 'We already have FIPS 140-2 validated cryptographic modules — we're quantum-safe.' How do you respond?",
+    opts: ["Agree — FIPS 140-2 validation is sufficient for quantum-safe compliance","Correct them: FIPS 140-2/140-3 validates that a cryptographic module is correctly implemented, but does not certify that the underlying algorithms are quantum-resistant. A FIPS 140-2 validated RSA module is still broken by Shor's Algorithm. FIPS 203/204/205 compliance is required for quantum safety.","Agree that they may be partially correct if their modules use AES-256","Tell them to check with NIST directly — this is outside your scope as Director"],
+    correct: 1,
+    explain: "FIPS 140-2/140-3 is a module implementation validation standard — it certifies that a module correctly implements the algorithms it claims to implement. It does not make RSA or ECC quantum-resistant. A FIPS 140-2 validated RSA-2048 module is still fully breakable by Shor's Algorithm. This is a critical misconception to correct." }
+];
+
+let answers = new Array(QUESTIONS.length).fill(null);
+let timerInterval;
+let timeLeft = 75 * 60;
+let submitted = false;
+
+function renderQuestions() {
+  const body = document.getElementById('exam-body');
+  let html = '';
+  const domains = [...new Set(QUESTIONS.map(q => q.domain))];
+
+  domains.forEach(domain => {
+    html += `<div class="section-divider"><span class="sd-label">${domain}</span></div>`;
+    QUESTIONS.forEach((q, i) => {
+      if (q.domain !== domain) return;
+      const letters = ['A','B','C','D'];
+      html += `
+      <div class="q-card" id="qcard-${i}">
+        <div class="q-meta">
+          <span class="q-num">QUESTION ${i+1} OF ${QUESTIONS.length}</span>
+          <span class="q-tag">${q.module}</span>
+        </div>
+        ${q.scenario ? `<div class="q-scenario">📋 Scenario: ${q.scenario}</div>` : ''}
+        <div class="q-text">${q.text}</div>
+        <div class="options" id="opts-${i}">
+          ${q.opts.map((o,j) => `
+          <button class="opt" id="opt-${i}-${j}" onclick="selectAnswer(${i},${j})">
+            <span class="opt-letter">${letters[j]}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+        </div>
+        <div class="q-feedback" id="fb-${i}"></div>
+      </div>`;
+    });
+  });
+  body.innerHTML = html;
+}
+
+function selectAnswer(qIdx, optIdx) {
+  if (submitted) return;
+  const prev = answers[qIdx];
+  answers[qIdx] = optIdx;
+
+  // Update UI
+  for (let j = 0; j < 4; j++) {
+    const el = document.getElementById(`opt-${qIdx}-${j}`);
+    if (el) el.classList.remove('selected');
+  }
+  const selected = document.getElementById(`opt-${qIdx}-${optIdx}`);
+  if (selected) selected.classList.add('selected');
+  document.getElementById(`qcard-${qIdx}`).classList.add('answered');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('q-progress').textContent = `${answered} / ${QUESTIONS.length} answered`;
+  const btn = document.getElementById('submit-btn');
+  const info = document.getElementById('submit-info');
+  if (answered === QUESTIONS.length) {
+    btn.disabled = false;
+    info.textContent = 'All questions answered. Review your responses and submit.';
+  } else {
+    btn.disabled = true;
+    info.textContent = `${QUESTIONS.length - answered} question(s) remaining.`;
+  }
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    const el = document.getElementById('timer');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (timeLeft <= 300) el.classList.add('warn');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(true); }
+  }, 1000);
+}
+
+function submitExam(timeout = false) {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  // Score
+  let correct = 0;
+  QUESTIONS.forEach((q, i) => {
+    const isCorrect = answers[i] === q.correct;
+    if (isCorrect) correct++;
+
+    // Mark options
+    for (let j = 0; j < q.opts.length; j++) {
+      const el = document.getElementById(`opt-${i}-${j}`);
+      if (!el) continue;
+      el.disabled = true;
+      el.classList.remove('selected');
+      if (j === q.correct) el.classList.add('correct');
+      else if (j === answers[i] && !isCorrect) el.classList.add('wrong');
+    }
+
+    // Feedback
+    const fb = document.getElementById(`fb-${i}`);
+    if (fb) {
+      fb.className = `q-feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+      fb.innerHTML = `<strong>${isCorrect ? '✓ Correct' : '✗ Incorrect'}</strong><div class="explain">${q.explain}</div>`;
+    }
+
+    const card = document.getElementById(`qcard-${i}`);
+    if (card) { card.classList.remove('answered'); card.classList.add(isCorrect ? 'correct-card' : 'wrong-card'); }
+  });
+
+  const pct = Math.round((correct / QUESTIONS.length) * 100);
+  const pass = pct >= 80;
+  const timeTaken = 75*60 - timeLeft;
+  const tmins = Math.floor(timeTaken/60);
+  const tsecs = timeTaken % 60;
+
+  // Hide submit
+  document.getElementById('submit-area').style.display = 'none';
+
+  // Show results
+  const panel = document.getElementById('results-panel');
+  panel.style.display = 'block';
+
+  let reviewRows = QUESTIONS.map((q,i) => {
+    const c = answers[i] === q.correct;
+    return `<tr>
+      <td style="color:var(--text-dim);font-family:'Space Mono',monospace;font-size:11px">${i+1}</td>
+      <td style="color:var(--text-muted)">${q.domain}</td>
+      <td style="color:var(--text-muted);max-width:320px">${q.text.substring(0,70)}${q.text.length>70?'…':''}</td>
+      <td class="${c?'tag-c':'tag-w'}">${c?'✓ CORRECT':'✗ WRONG'}</td>
+    </tr>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="results-hero">
+      <div class="score-ring ${pass?'pass':'fail'}">
+        <div class="score-pct ${pass?'pass':'fail'}">${pct}%</div>
+        <div class="score-label">${pass?'PASS':'FAIL'}</div>
+      </div>
+      <div class="results-title">${pass ? '⚛ Certification Achieved' : 'Examination Not Passed'}</div>
+      <p class="results-sub">${pass
+        ? 'You have demonstrated Director-level competency in Quantum Safe Solutions. Certification is awarded.'
+        : `A score of 80% (32/40) is required to pass. You scored ${correct}/40. Review incorrect answers above and retake.`}</p>
+      <div class="results-stats">
+        <span><strong>${correct}/40</strong> Correct</span>
+        <span><strong>${QUESTIONS.length-correct}/40</strong> Incorrect</span>
+        <span><strong>${tmins}m ${tsecs}s</strong> Time Taken</span>
+        <span><strong>${pct}%</strong> Score</span>
+      </div>
+    </div>
+
+    ${pass ? `
+    <div id="certificate">
+      <div class="cert-header">◈ Square Peg Consulting · Official Certification ◈</div>
+      <div class="cert-title">This certifies that</div>
+      <div class="cert-name">Reginald L. Bullock II</div>
+      <div class="cert-divider"></div>
+      <p class="cert-desc">has successfully demonstrated Director-level competency in Quantum Safe Solutions, Post-Quantum Cryptography, Federal PQC Policy, Cryptographic Audit Methodology, and Quantum-Safe Program Leadership through the completion of a 2-day, 16-hour intensive training program and passing examination with a score of <strong style="color:var(--gold)">${pct}%</strong>.</p>
+      <div class="cert-credential">Certificate ID: QSS-DIR-2025-RLB · Issued: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div>
+      <div class="cert-divider"></div>
+      <div class="cert-badges">
+        <span class="cert-badge">FIPS 203 · ML-KEM</span>
+        <span class="cert-badge">FIPS 204 · ML-DSA</span>
+        <span class="cert-badge">FIPS 205 · SLH-DSA</span>
+        <span class="cert-badge">NSM-10 COMPLIANT</span>
+        <span class="cert-badge">CNSA 2.0</span>
+        <span class="cert-badge">CBOM METHODOLOGY</span>
+        <span class="cert-badge">TS/SCI CLEARED</span>
+      </div>
+    </div>` : ''}
+
+    <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin:40px 0 16px">Question Review</h3>
+    <table class="review-table">
+      <thead><tr><th>#</th><th>Domain</th><th>Question</th><th>Result</th></tr></thead>
+      <tbody>${reviewRows}</tbody>
+    </table>
+  `;
+
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+// INIT
+renderQuestions();
+updateProgress();
+startTimer();
+</script>
+</body>
+</html>

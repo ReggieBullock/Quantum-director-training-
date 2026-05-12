@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Safe Solutions – Director Training Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020b14;
+    --surface: #071828;
+    --surface2: #0d2438;
+    --border: #1a3a55;
+    --accent: #00d4ff;
+    --accent2: #7b2fff;
+    --accent3: #00ff9d;
+    --warn: #ff6b35;
+    --text: #e8f4fd;
+    --text-muted: #6b9db8;
+    --text-dim: #3a6a8a;
+    --gold: #ffd700;
+    --red: #ff3366;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* GLOW ORB */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(123,47,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .shell { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .sidebar-brand h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .sidebar-brand .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .progress-bar-wrap {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .day-header {
+    padding: 12px 20px 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    border-left-color: var(--accent);
+    background: rgba(0,212,255,0.06);
+    color: var(--accent);
+  }
+  .nav-item.completed { color: var(--accent3); }
+  .nav-item.completed .nav-dot { background: var(--accent3); }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    margin-top: 6px;
+    transition: background 0.3s;
+  }
+  .nav-item.active .nav-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .nav-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    margin-top: 2px;
+    min-width: 18px;
+  }
+  .nav-text { line-height: 1.3; }
+  .nav-time { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    padding: 48px 56px;
+    max-width: 900px;
+  }
+
+  .module-header {
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .module-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .module-tag::before {
+    content: '';
+    display: block;
+    width: 20px; height: 1px;
+    background: var(--accent);
+  }
+  .module-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .module-title span { color: var(--accent); }
+  .module-meta {
+    display: flex;
+    gap: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .module-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* OBJECTIVE BOX */
+  .objective-box {
+    background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(123,47,255,0.06));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 36px;
+  }
+  .objective-box h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .objective-box ul { list-style: none; }
+  .objective-box li {
+    padding: 6px 0;
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .objective-box li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent3);
+    font-size: 10px;
+    top: 9px;
+  }
+
+  /* CONTENT SECTIONS */
+  .section { margin-bottom: 40px; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+  }
+
+  p { color: var(--text-muted); margin-bottom: 16px; font-size: 14px; line-height: 1.8; }
+  p strong { color: var(--text); font-weight: 600; }
+
+  /* CALLOUT */
+  .callout {
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    background: rgba(0,212,255,0.04);
+    border-radius: 0 6px 6px 0;
+    margin: 20px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); background: rgba(255,107,53,0.04); }
+  .callout.success { border-left-color: var(--accent3); background: rgba(0,255,157,0.04); }
+  .callout.purple { border-left-color: var(--accent2); background: rgba(123,47,255,0.04); }
+  .callout-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .callout.warn .callout-label { color: var(--warn); }
+  .callout.success .callout-label { color: var(--accent3); }
+  .callout.purple .callout-label { color: var(--accent2); }
+  .callout p { margin: 0; font-size: 13px; }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(26,58,85,0.5);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  .data-table tr:hover td { background: rgba(0,212,255,0.02); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge-blue { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .badge-green { background: rgba(0,255,157,0.15); color: var(--accent3); }
+  .badge-red { background: rgba(255,51,102,0.15); color: var(--red); }
+  .badge-purple { background: rgba(123,47,255,0.2); color: #b388ff; }
+  .badge-gold { background: rgba(255,215,0,0.15); color: var(--gold); }
+
+  /* RESUME TIE-IN */
+  .resume-link {
+    background: linear-gradient(135deg, rgba(255,215,0,0.05), rgba(0,212,255,0.05));
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 24px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .resume-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .resume-link-content { flex: 1; }
+  .resume-link-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .resume-link-content p { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+  /* KEY TERMS */
+  .term-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .term-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .term-card .term { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); margin-bottom: 6px; font-weight: 700; }
+  .term-card .def { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* NAVIGATION BUTTONS */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: #33ddff; box-shadow: 0 0 20px rgba(0,212,255,0.3); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-complete {
+    background: var(--accent3);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .btn-complete:hover { background: #33ffb5; box-shadow: 0 0 20px rgba(0,255,157,0.3); }
+
+  /* HIDDEN PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* WELCOME SCREEN */
+  .welcome-hero {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+  .welcome-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(123,47,255,0.1));
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .welcome-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .welcome-title .line1 { color: var(--text); }
+  .welcome-title .line2 {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .welcome-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 40px;
+    font-style: italic;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 40px 0;
+  }
+  .overview-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .overview-card .icon { font-size: 28px; margin-bottom: 12px; }
+  .overview-card .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .overview-card .label { font-size: 12px; color: var(--text-muted); }
+
+  .day-schedule {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+  .schedule-day-header {
+    background: var(--surface2);
+    padding: 14px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .schedule-day-header .day-label { color: var(--accent); }
+  .schedule-item {
+    display: flex;
+    gap: 16px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(26,58,85,0.4);
+    align-items: flex-start;
+  }
+  .schedule-item:last-child { border-bottom: none; }
+  .sched-time { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-dim); min-width: 100px; margin-top: 3px; }
+  .sched-content { flex: 1; }
+  .sched-title { font-size: 13px; color: var(--text); font-weight: 600; margin-bottom: 2px; }
+  .sched-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* QUIZ/CHECK KNOWLEDGE */
+  .knowledge-check {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 32px 0;
+  }
+  .kc-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kc-label::before { content: '⬡'; font-size: 14px; }
+  .kc-question { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .kc-options { display: flex; flex-direction: column; gap: 8px; }
+  .kc-opt {
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .kc-opt:hover { border-color: var(--accent); color: var(--text); }
+  .kc-opt.correct { border-color: var(--accent3); background: rgba(0,255,157,0.08); color: var(--accent3); }
+  .kc-opt.wrong { border-color: var(--red); background: rgba(255,51,102,0.08); color: var(--red); }
+  .kc-feedback { margin-top: 14px; font-size: 13px; display: none; }
+  .kc-feedback.show { display: block; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  /* Cert banner */
+  .cert-banner {
+    text-align: center;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(123,47,255,0.06));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 12px;
+    margin: 40px 0;
+  }
+  .cert-banner h2 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--accent); margin-bottom: 12px; }
+  .cert-banner p { color: var(--text-muted); margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="label">◈ Square Peg Consulting</div>
+    <h1>Quantum Safe Solutions<br>Director Training</h1>
+    <div class="sub">2-Day Intensive · 16 Hours</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>PROGRESS</span><span id="prog-pct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="nav-menu"></div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="main-content">
+  <!-- pages injected by JS -->
+</main>
+
+</div>
+
+<script>
+const MODULES = [
+  { id: 'welcome', day: 0, title: 'Program Overview', time: '', tag: 'WELCOME' },
+
+  // DAY 1
+  { id: 'm1', day: 1, title: 'The Quantum Threat Landscape', time: '8:00–9:00 AM', tag: 'MODULE 1 · 1HR' },
+  { id: 'm2', day: 1, title: 'Post-Quantum Cryptography Fundamentals', time: '9:00–11:00 AM', tag: 'MODULE 2 · 2HRS' },
+  { id: 'm3', day: 1, title: 'NIST PQC Standards: FIPS 203/204/205', time: '11:00 AM–1:00 PM', tag: 'MODULE 3 · 2HRS' },
+  { id: 'm4', day: 1, title: 'Cryptographic Inventory & Risk Auditing', time: '2:00–4:00 PM', tag: 'MODULE 4 · 2HRS' },
+  { id: 'm5', day: 1, title: 'DoD/Federal PQC Policy & Compliance', time: '4:00–5:00 PM', tag: 'MODULE 5 · 1HR' },
+
+  // DAY 2
+  { id: 'm6', day: 2, title: 'PQC Migration Planning & Execution', time: '8:00–10:00 AM', tag: 'MODULE 6 · 2HRS' },
+  { id: 'm7', day: 2, title: 'Quantum Risk in Your Resume Experience', time: '10:00 AM–12:00 PM', tag: 'MODULE 7 · 2HRS' },
+  { id: 'm8', day: 2, title: 'Infrastructure Audit Methodology (DOW)', time: '1:00–3:00 PM', tag: 'MODULE 8 · 2HRS' },
+  { id: 'm9', day: 2, title: 'Director-Level Leadership & Client Delivery', time: '3:00–4:30 PM', tag: 'MODULE 9 · 1.5HRS' },
+  { id: 'm10', day: 2, title: 'Capstone: Briefing & Strategy Synthesis', time: '4:30–5:00 PM', tag: 'MODULE 10 · 0.5HR' },
+];
+
+const completed = new Set();
+let current = 'welcome';
+
+function buildNav() {
+  const menu = document.getElementById('nav-menu');
+  let lastDay = 0;
+  MODULES.forEach(m => {
+    if (m.day !== lastDay) {
+      if (m.day > 0) {
+        const dh = document.createElement('div');
+        dh.className = 'day-header';
+        dh.textContent = m.day === 0 ? '' : `— DAY ${m.day}`;
+        menu.appendChild(dh);
+      }
+      lastDay = m.day;
+    }
+    const item = document.createElement('div');
+    item.className = 'nav-item' + (m.id === current ? ' active' : '') + (completed.has(m.id) ? ' completed' : '');
+    item.id = 'nav-' + m.id;
+    item.innerHTML = `
+      <div class="nav-dot"></div>
+      <div>
+        <div class="nav-text">${m.title}</div>
+        ${m.time ? `<div class="nav-time">${m.time}</div>` : ''}
+      </div>`;
+    item.onclick = () => goTo(m.id);
+    menu.appendChild(item);
+  });
+}
+
+function updateNav() {
+  MODULES.forEach(m => {
+    const el = document.getElementById('nav-' + m.id);
+    if (!el) return;
+    el.className = 'nav-item' + (m.id === current ? ' active' : '') + (completed.has(m.id) ? ' completed' : '');
+  });
+  const pct = Math.round((completed.size / (MODULES.length - 1)) * 100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function goTo(id) {
+  current = id;
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) { pg.classList.add('active'); window.scrollTo(0,0); }
+  updateNav();
+}
+
+function markDone(id) {
+  completed.add(id);
+  updateNav();
+  // go next
+  const idx = MODULES.findIndex(m => m.id === id);
+  if (idx < MODULES.length - 1) goTo(MODULES[idx+1].id);
+}
+
+function kc(qid, correct) {
+  const opts = document.querySelectorAll('#kc-' + qid + ' .kc-opt');
+  opts.forEach((o, i) => {
+    o.onclick = () => {
+      opts.forEach(x => x.classList.remove('correct','wrong'));
+      if (i === correct) { o.classList.add('correct'); }
+      else { o.classList.add('wrong'); opts[correct].classList.add('correct'); }
+      const fb = document.getElementById('kc-fb-' + qid);
+      if (fb) fb.classList.add('show');
+    };
+  });
+}
+
+// ============================================================
+// PAGE CONTENT
+// ============================================================
+
+function renderPages() {
+  const main = document.getElementById('main-content');
+
+  const pages = {
+
+// ---- WELCOME ----
+welcome: `
+<div class="page active" id="page-welcome">
+  <div class="welcome-hero">
+    <div class="welcome-badge">◈ DIRECTOR CERTIFICATION TRACK</div>
+    <div class="welcome-title">
+      <div class="line1">Quantum Safe</div>
+      <div class="line2">Solutions Training</div>
+    </div>
+    <p class="welcome-sub">A 2-day, 16-hour intensive program designed for Reginald L. Bullock II — bridging your federal cybersecurity expertise into quantum-safe leadership at Square Peg Consulting.</p>
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-card"><div class="icon">⚛️</div><div class="num">16</div><div class="label">Training Hours</div></div>
+    <div class="overview-card"><div class="icon">📋</div><div class="num">10</div><div class="label">Modules</div></div>
+    <div class="overview-card"><div class="icon">🎯</div><div class="num">2</div><div class="label">Days</div></div>
+  </div>
+
+  <div class="callout purple">
+    <div class="callout-label">Who This Is For</div>
+    <p>This program is built specifically around your background: DARPA ISSM, FBI ISSO, UN WFP Cyber Engineer, DHS CTEU, and USMC/NGA incident response. Every module connects quantum theory to work you have already done — so you can speak credibly as a Director from day one.</p>
+  </div>
+
+  <div class="day-schedule">
+    <div class="schedule-day-header"><span class="day-label">DAY 1 — Quantum Foundations & Federal Standards</span><span>8 Hours</span></div>
+    <div class="schedule-item"><div class="sched-time">8:00–9:00 AM</div><div class="sched-content"><div class="sched-title">Module 1: The Quantum Threat Landscape</div><div class="sched-desc">Why quantum computers break today's cryptography</div></div></div>
+    <div class="schedule-item"><div class="sched-time">9:00–11:00 AM</div><div class="sched-content"><div class="sched-title">Module 2: PQC Fundamentals</div><div class="sched-desc">Lattice, hash, code-based algorithms explained</div></div></div>
+    <div class="schedule-item"><div class="sched-time">11:00 AM–1:00 PM</div><div class="sched-content"><div class="sched-title">Module 3: NIST FIPS 203/204/205</div><div class="sched-desc">ML-KEM, ML-DSA, SLH-DSA deep dive</div></div></div>
+    <div class="schedule-item"><div class="sched-time">1:00–2:00 PM</div><div class="sched-content"><div class="sched-title">Lunch Break</div><div class="sched-desc">—</div></div></div>
+    <div class="schedule-item"><div class="sched-time">2:00–4:00 PM</div><div class="sched-content"><div class="sched-title">Module 4: Cryptographic Inventory & Risk Auditing</div><div class="sched-desc">CBOM, HNDL threats, audit methodology</div></div></div>
+    <div class="schedule-item"><div class="sched-time">4:00–5:00 PM</div><div class="sched-content"><div class="sched-title">Module 5: DoD/Federal PQC Policy & Compliance</div><div class="sched-desc">NSM-10, CNSA 2.0, NIST SP 800-208</div></div></div>
+  </div>
+
+  <div class="day-schedule">
+    <div class="schedule-day-header"><span class="day-label">DAY 2 — Application, Leadership & Delivery</span><span>8 Hours</span></div>
+    <div class="schedule-item"><div class="sched-time">8:00–10:00 AM</div><div class="sched-content"><div class="sched-title">Module 6: PQC Migration Planning & Execution</div><div class="sched-desc">Phased migration, hybrid cryptography, Ansible automation</div></div></div>
+    <div class="schedule-item"><div class="sched-time">10:00 AM–12:00 PM</div><div class="sched-content"><div class="sched-title">Module 7: Quantum Risk in Your Resume Experience</div><div class="sched-desc">Mapping DARPA, FBI, UN WFP, DHS work to PQC readiness</div></div></div>
+    <div class="schedule-item"><div class="sched-time">12:00–1:00 PM</div><div class="sched-content"><div class="sched-title">Lunch Break</div><div class="sched-desc">—</div></div></div>
+    <div class="schedule-item"><div class="sched-time">1:00–3:00 PM</div><div class="sched-content"><div class="sched-title">Module 8: Infrastructure Audit Methodology (DOW)</div><div class="sched-desc">Site assessment, data center walkthrough, risk scoring</div></div></div>
+    <div class="schedule-item"><div class="sched-time">3:00–4:30 PM</div><div class="sched-content"><div class="sched-title">Module 9: Director-Level Leadership & Client Delivery</div><div class="sched-desc">Stakeholder briefings, program governance, consulting delivery</div></div></div>
+    <div class="schedule-item"><div class="sched-time">4:30–5:00 PM</div><div class="sched-content"><div class="sched-title">Module 10: Capstone Synthesis</div><div class="sched-desc">Briefing simulation, strategy deck outline</div></div></div>
+  </div>
+
+  <div class="nav-buttons">
+    <div></div>
+    <button class="btn btn-primary" onclick="goTo('m1')">BEGIN TRAINING →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 1 ----
+m1: `
+<div class="page" id="page-m1">
+  <div class="module-header">
+    <div class="module-tag">Day 1 · Module 1</div>
+    <div class="module-title">The <span>Quantum Threat</span> Landscape</div>
+    <div class="module-meta"><span>⏱ 1 Hour</span><span>📍 8:00 – 9:00 AM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Explain why quantum computers threaten current public-key cryptography</li>
+      <li>Define Shor's Algorithm and Grover's Algorithm and their cryptographic impact</li>
+      <li>Articulate the Harvest-Now-Decrypt-Later (HNDL) threat to federal systems</li>
+      <li>Estimate the quantum threat timeline relevant to DOW infrastructure</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">1.1</span> Why Quantum Computers Are Different</div>
+    <p>Classical computers process bits — 0 or 1. Quantum computers use <strong>qubits</strong> that leverage superposition (existing as 0 and 1 simultaneously) and entanglement (correlated states across qubits) to evaluate enormous solution spaces in parallel. This doesn't make quantum computers faster at everything — they're actually slower for most tasks — but for specific mathematical problems underlying today's encryption, they offer an exponential speedup.</p>
+    <p>The cryptography protecting federal networks today — RSA, Diffie-Hellman, Elliptic Curve Cryptography (ECC) — relies on problems that are computationally hard for classical computers: integer factorization and discrete logarithms. A sufficiently powerful quantum computer running <strong>Shor's Algorithm</strong> can solve both of these efficiently, collapsing the security of these algorithms entirely.</p>
+    <div class="callout warn">
+      <div class="callout-label">⚠ Critical Insight</div>
+      <p>RSA-2048, which protects most government web traffic and certificate infrastructure today, would be broken by a ~4,000 logical qubit quantum computer. Current quantum computers (IBM Heron, Google Willow) have hundreds to thousands of physical qubits but require millions to achieve this — however, progress is accelerating.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">1.2</span> Shor's Algorithm & Grover's Algorithm</div>
+    <table class="data-table">
+      <thead><tr><th>Algorithm</th><th>Threat To</th><th>Impact</th><th>Affected Systems</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Shor's Algorithm</strong></td><td>RSA, ECC, DH key exchange</td><td><span class="badge badge-red">BREAKS COMPLETELY</span></td><td>TLS, PKI, SSH, VPNs, digital signatures</td></tr>
+        <tr><td><strong>Grover's Algorithm</strong></td><td>Symmetric encryption (AES)</td><td><span class="badge badge-gold">HALVES KEY STRENGTH</span></td><td>AES-128 → equivalent to 64-bit; AES-256 → equivalent to 128-bit</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Practical implication:</strong> AES-256 (which you enforced at DARPA and FBI) survives the quantum era — it just needs to stay at 256-bit. RSA and ECC do not survive at any practical key size. Every certificate, every VPN tunnel, every PIV card authentication based on RSA or ECC must eventually be replaced.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">1.3</span> Harvest Now, Decrypt Later (HNDL)</div>
+    <p>The most urgent threat is not a future attack — it is an attack happening <strong>right now</strong>. Nation-state adversaries (particularly China's strategic programs) are collecting and storing encrypted federal traffic today, betting they can decrypt it once quantum computers mature. This is HNDL: intercept encrypted data now, decrypt it later.</p>
+    <div class="callout warn">
+      <div class="callout-label">Why This Matters Today</div>
+      <p>If adversaries are harvesting DoD/DOW network traffic, emails, classified document transfers, and VPN sessions today — your PQC migration timeline is not 10 years, it is retroactively yesterday. Any data with 10+ year classification sensitivity is already potentially compromised.</p>
+    </div>
+    <div class="resume-link">
+      <div class="resume-icon">🏛️</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience Connection — DARPA</div>
+        <p>At DARPA you managed 32 classified and unclassified systems including SAP environments. The communications, authentication tokens, and file transfers across these systems are exactly what HNDL targeting would focus on. Your infrastructure inventory work directly informs which systems need PQC prioritization first.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">1.4</span> Quantum Timeline & the "Cryptographically Relevant Quantum Computer" (CRQC)</div>
+    <p>A <strong>Cryptographically Relevant Quantum Computer (CRQC)</strong> is the threshold — a machine capable of running Shor's Algorithm at scale to break 2048-bit RSA. Experts debate timing, but the intelligence community takes it seriously enough that NSM-10 (National Security Memorandum 10, 2022) mandates federal PQC migration.</p>
+    <table class="data-table">
+      <thead><tr><th>Estimate</th><th>Source</th><th>CRQC Timeline</th></tr></thead>
+      <tbody>
+        <tr><td>Optimistic</td><td>Industry researchers</td><td>2030–2035</td></tr>
+        <tr><td>Moderate</td><td>NSA / CISA</td><td>2035–2040</td></tr>
+        <tr><td>Conservative</td><td>Academic consensus</td><td>2040–2050+</td></tr>
+      </tbody>
+    </table>
+    <p>The federal government is operating on the assumption that HNDL is already occurring and targeting a 2030 migration completion for the most critical national security systems.</p>
+  </div>
+
+  <div class="knowledge-check" id="kc-1">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">A foreign adversary captures encrypted TLS traffic from a federal agency today. They cannot decrypt it yet. What threat model does this represent?</div>
+    <div class="kc-options">
+      <button class="kc-opt">Man-in-the-Middle (MitM)</button>
+      <button class="kc-opt">Harvest-Now-Decrypt-Later (HNDL)</button>
+      <button class="kc-opt">Denial of Service (DoS)</button>
+      <button class="kc-opt">Replay Attack</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-1"><span style="color:var(--accent3)">✓ Correct.</span> HNDL is the strategy of collecting encrypted data now to decrypt once a CRQC is available. This is why PQC migration is urgent regardless of when a CRQC actually arrives.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('welcome')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m1')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 2 ----
+m2: `
+<div class="page" id="page-m2">
+  <div class="module-header">
+    <div class="module-tag">Day 1 · Module 2</div>
+    <div class="module-title">Post-Quantum Cryptography <span>Fundamentals</span></div>
+    <div class="module-meta"><span>⏱ 2 Hours</span><span>📍 9:00 – 11:00 AM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Understand the four families of post-quantum algorithms</li>
+      <li>Explain why lattice-based cryptography is the leading PQC approach</li>
+      <li>Distinguish between Key Encapsulation Mechanisms (KEM) and digital signatures</li>
+      <li>Define hybrid cryptography and why it matters during migration</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">2.1</span> What Makes an Algorithm "Post-Quantum"?</div>
+    <p>A post-quantum algorithm is one that is <strong>believed to be secure against both classical and quantum adversaries</strong>. The word "believed" matters — unlike some classical proofs, PQC security is based on the hardness of mathematical problems that quantum computers are not known to solve efficiently. NIST's 8-year standardization process was the global vetting effort to identify which of these candidates to trust.</p>
+    <p>PQC does not require quantum hardware to run. It runs on standard CPUs and is being deployed today in TLS, SSH, and code signing. The algorithms are mathematically different from RSA/ECC but operationally similar — keys, signatures, and encrypted sessions still exist; the underlying math changes.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">2.2</span> The Four PQC Algorithm Families</div>
+    <div class="term-grid">
+      <div class="term-card">
+        <div class="term">Lattice-Based</div>
+        <div class="def">Based on the hardness of finding short vectors in high-dimensional lattices (LWE, MLWE problems). Fastest, smallest keys. Basis for ML-KEM and ML-DSA. The dominant PQC family.</div>
+      </div>
+      <div class="term-card">
+        <div class="term">Hash-Based</div>
+        <div class="def">Security derived only from properties of hash functions (SHA-256/512). Very well understood. Larger signatures. Basis for SLH-DSA (SPHINCS+). Preferred for high-assurance, low-throughput signing.</div>
+      </div>
+      <div class="term-card">
+        <div class="term">Code-Based</div>
+        <div class="def">Based on error-correcting codes (McEliece, 1978). Very large public keys but extremely well studied — 45+ years without a break. Backup family if lattice-based algorithms are compromised.</div>
+      </div>
+      <div class="term-card">
+        <div class="term">Isogeny-Based</div>
+        <div class="def">Based on elliptic curve isogenies. SIDH/SIKE was broken in 2022 by a classical attack. Research continues but no NIST-standardized isogeny algorithm exists yet.</div>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="callout-label">Director Talking Point</div>
+      <p>When briefing DOW leadership, lead with lattice-based algorithms as the operational path forward (FIPS 203/204). Mention hash-based (FIPS 205) as the high-assurance backup. Code-based remains in reserve. Avoid discussing isogeny-based — SIKE's 2022 collapse is a cautionary tale about premature deployment.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">2.3</span> KEMs vs. Digital Signatures</div>
+    <p>Public key cryptography serves two distinct functions. Understanding both is essential for auditing DOW infrastructure:</p>
+    <table class="data-table">
+      <thead><tr><th>Function</th><th>Purpose</th><th>Classical Standard</th><th>PQC Replacement</th><th>Federal Uses</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Key Encapsulation (KEM)</strong></td><td>Establish shared secret / encrypt session keys</td><td>RSA-OAEP, ECDH</td><td>ML-KEM (FIPS 203)</td><td>TLS, VPNs, SSH, encrypted email</td></tr>
+        <tr><td><strong>Digital Signatures</strong></td><td>Authenticate identity, verify data integrity</td><td>RSA-PSS, ECDSA</td><td>ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td><td>PKI/certificates, code signing, PIV, email signing</td></tr>
+      </tbody>
+    </table>
+    <p>At DOW, your infrastructure audit will map which systems use RSA/ECC for KEM purposes (TLS handshakes, VPN session establishment) versus signature purposes (certificate chains, firmware validation, PIV authentication). Both require migration but on potentially different timelines and with different complexity.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">2.4</span> Hybrid Cryptography: The Bridge Strategy</div>
+    <p><strong>Hybrid cryptography</strong> combines a classical algorithm and a PQC algorithm in a single protocol — the session is secure if either algorithm remains unbroken. This is the recommended transition strategy because:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li>PQC algorithms are new and haven't had decades of real-world cryptanalysis</li>
+      <li>Classical algorithms still provide protection against non-quantum adversaries today</li>
+      <li>Systems remain interoperable with legacy infrastructure during transition</li>
+    </ul>
+    <div class="callout success">
+      <div class="callout-label">✓ Federal Direction</div>
+      <p>NIST SP 800-227 (draft) and NSA guidance recommend hybrid key establishment during migration. Google, Apple, Signal, and the major cloud providers have already deployed hybrid TLS. This is the operational model you will implement at DOW.</p>
+    </div>
+    <div class="resume-link">
+      <div class="resume-icon">🔐</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience Connection — FBI & DARPA</div>
+        <p>You enforced TLS 1.2/1.3 and AES-256 at FBI and managed boundary cryptography (Palo Alto, Zscaler) at DARPA. Hybrid TLS migration builds directly on this — same protocol, different cipher suites. Your existing knowledge of TLS negotiation, STIG requirements for encryption, and certificate management makes this immediately applicable.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="knowledge-check" id="kc-2">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">Which PQC algorithm family was completely broken by a classical attack in 2022, demonstrating the risk of premature deployment?</div>
+    <div class="kc-options">
+      <button class="kc-opt">Lattice-Based (LWE)</button>
+      <button class="kc-opt">Hash-Based (SPHINCS)</button>
+      <button class="kc-opt">Isogeny-Based (SIKE)</button>
+      <button class="kc-opt">Code-Based (McEliece)</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-2"><span style="color:var(--accent3)">✓ Correct.</span> SIKE (Supersingular Isogeny Key Encapsulation) was broken in 2022 by a classical attack using elliptic curve isogenies — no quantum computer needed. This is why NIST did not standardize it and why cryptographic humility about newer candidates matters.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m1')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m2')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 3 ----
+m3: `
+<div class="page" id="page-m3">
+  <div class="module-header">
+    <div class="module-tag">Day 1 · Module 3</div>
+    <div class="module-title">NIST FIPS <span>203 · 204 · 205</span></div>
+    <div class="module-meta"><span>⏱ 2 Hours</span><span>📍 11:00 AM – 1:00 PM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Describe ML-KEM, ML-DSA, and SLH-DSA by function and use case</li>
+      <li>Understand parameter sets and security levels for each standard</li>
+      <li>Map each FIPS to existing federal cryptographic requirements</li>
+      <li>Know when to use each algorithm in a federal deployment context</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">3.1</span> FIPS 203 — ML-KEM (Module-Lattice Key Encapsulation Mechanism)</div>
+    <p>Formerly known as CRYSTALS-Kyber, <strong>ML-KEM</strong> is the primary PQC standard for key encapsulation — establishing shared secrets for symmetric key derivation. It replaces RSA and ECDH in TLS, VPNs, SSH, and encrypted messaging.</p>
+    <table class="data-table">
+      <thead><tr><th>Parameter Set</th><th>Security Level</th><th>Classical Equivalent</th><th>Public Key Size</th><th>Use Case</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">ML-KEM-512</span></td><td>NIST Level 1</td><td>AES-128</td><td>800 bytes</td><td>Constrained devices, IoT</td></tr>
+        <tr><td><span class="badge badge-green">ML-KEM-768</span></td><td>NIST Level 3</td><td>AES-192</td><td>1,184 bytes</td><td>General federal use <strong>(recommended)</strong></td></tr>
+        <tr><td><span class="badge badge-purple">ML-KEM-1024</span></td><td>NIST Level 5</td><td>AES-256</td><td>1,568 bytes</td><td>Top Secret / long-term secrets</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <div class="callout-label">DOW Deployment Recommendation</div>
+      <p>For DOW infrastructure: ML-KEM-768 for general network communications and TLS. ML-KEM-1024 for systems handling classified data or long-lived secrets. Document this mapping as part of your cryptographic inventory output.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">3.2</span> FIPS 204 — ML-DSA (Module-Lattice Digital Signature Algorithm)</div>
+    <p>Formerly CRYSTALS-Dilithium, <strong>ML-DSA</strong> is the primary PQC digital signature standard. It replaces RSA-PSS and ECDSA for certificate signing, code signing, and authentication. This directly affects PKI infrastructure, certificate authorities, PIV/CAC cards, and firmware validation.</p>
+    <table class="data-table">
+      <thead><tr><th>Parameter Set</th><th>Security Level</th><th>Signature Size</th><th>Key Gen Speed</th><th>Federal Use</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">ML-DSA-44</span></td><td>NIST Level 2</td><td>2,420 bytes</td><td>Fast</td><td>General identity, web certificates</td></tr>
+        <tr><td><span class="badge badge-green">ML-DSA-65</span></td><td>NIST Level 3</td><td>3,293 bytes</td><td>Fast</td><td>DoD PKI, PIV, code signing <strong>(recommended)</strong></td></tr>
+        <tr><td><span class="badge badge-purple">ML-DSA-87</span></td><td>NIST Level 5</td><td>4,595 bytes</td><td>Fast</td><td>Root CA, long-term signing keys</td></tr>
+      </tbody>
+    </table>
+    <p>ML-DSA signatures are significantly larger than ECDSA signatures (~64 bytes). This has performance implications for high-throughput authentication systems and certificate chains — something to flag during DOW infrastructure assessment.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">3.3</span> FIPS 205 — SLH-DSA (Stateless Hash-Based Digital Signature)</div>
+    <p>Formerly SPHINCS+, <strong>SLH-DSA</strong> is the backup digital signature standard. Unlike ML-DSA (lattice-based), SLH-DSA's security relies only on hash function security — making it the most conservatively trusted option. It is slower and produces larger signatures than ML-DSA, but is the right choice for highest-assurance signing scenarios.</p>
+    <table class="data-table">
+      <thead><tr><th>Scenario</th><th>Preferred Algorithm</th><th>Rationale</th></tr></thead>
+      <tbody>
+        <tr><td>TLS certificates, web PKI</td><td>ML-DSA-65</td><td>Speed + size balance for high-volume authentication</td></tr>
+        <tr><td>Root CA / offline signing keys</td><td>SLH-DSA (large variant)</td><td>Maximum assurance; low signing volume</td></tr>
+        <tr><td>Firmware / software signing</td><td>ML-DSA-65 or SLH-DSA</td><td>Depends on update frequency and system constraints</td></tr>
+        <tr><td>Code signing (CI/CD pipelines)</td><td>ML-DSA-65</td><td>Throughput requirements favor lattice-based</td></tr>
+      </tbody>
+    </table>
+    <div class="resume-link">
+      <div class="resume-icon">🛡️</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience Connection — Ansible & Patch Management</div>
+        <p>At UN WFP you automated security patches using Ansible. PQC algorithm rollout will require exactly this — Ansible playbooks updating cipher suite configurations across hundreds of endpoints, rotating certificate templates, and enforcing new TLS settings. Your automation experience is a direct asset to the DOW migration.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">3.4</span> FIPS Standards Quick Reference Card</div>
+    <table class="data-table">
+      <thead><tr><th>Standard</th><th>Algorithm</th><th>Type</th><th>Replaces</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">FIPS 203</span></td><td>ML-KEM</td><td>Key Encapsulation</td><td>RSA, ECDH, DH</td><td><span class="badge badge-green">FINAL Aug 2024</span></td></tr>
+        <tr><td><span class="badge badge-blue">FIPS 204</span></td><td>ML-DSA</td><td>Digital Signature</td><td>RSA-PSS, ECDSA</td><td><span class="badge badge-green">FINAL Aug 2024</span></td></tr>
+        <tr><td><span class="badge badge-blue">FIPS 205</span></td><td>SLH-DSA</td><td>Digital Signature (Backup)</td><td>RSA-PSS, ECDSA</td><td><span class="badge badge-green">FINAL Aug 2024</span></td></tr>
+        <tr><td><span class="badge badge-purple">FIPS 206</span></td><td>ML-DSA (additional)</td><td>Digital Signature</td><td>—</td><td><span class="badge badge-gold">IN DEVELOPMENT</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="knowledge-check" id="kc-3">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">A DOW system uses RSA-4096 for TLS session key establishment. Which NIST FIPS standard and algorithm should replace it?</div>
+    <div class="kc-options">
+      <button class="kc-opt">FIPS 204 – ML-DSA</button>
+      <button class="kc-opt">FIPS 205 – SLH-DSA</button>
+      <button class="kc-opt">FIPS 203 – ML-KEM</button>
+      <button class="kc-opt">FIPS 140-3 – AES-256</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-3"><span style="color:var(--accent3)">✓ Correct.</span> RSA used for TLS session key establishment is a Key Encapsulation function. FIPS 203 (ML-KEM) is the PQC replacement. FIPS 204/205 address digital signatures. AES-256 is already quantum-resistant and stays.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m2')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m3')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 4 ----
+m4: `
+<div class="page" id="page-m4">
+  <div class="module-header">
+    <div class="module-tag">Day 1 · Module 4</div>
+    <div class="module-title">Cryptographic Inventory <span>&amp; Risk Auditing</span></div>
+    <div class="module-meta"><span>⏱ 2 Hours</span><span>📍 2:00 – 4:00 PM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Define a Cryptographic Bill of Materials (CBOM) and build one</li>
+      <li>Conduct a cryptographic algorithm inventory across infrastructure</li>
+      <li>Apply risk scoring to prioritize PQC migration sequence</li>
+      <li>Use existing ACAS/Nessus tooling to surface cryptographic vulnerabilities</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">4.1</span> The Cryptographic Bill of Materials (CBOM)</div>
+    <p>Analogous to a Software Bill of Materials (SBOM), a <strong>Cryptographic Bill of Materials (CBOM)</strong> is a structured inventory of every cryptographic algorithm, key, certificate, library, and protocol in use across an organization's infrastructure. It is the foundational artifact for any PQC migration program.</p>
+    <p>For the DOW engagement, building the CBOM is the first deliverable. Without it, you cannot prioritize, cannot scope migration costs, and cannot report risk to leadership.</p>
+    <table class="data-table">
+      <thead><tr><th>CBOM Component</th><th>What to Capture</th><th>Tools to Use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Algorithms in use</strong></td><td>RSA key sizes, ECC curves, DH group sizes, symmetric ciphers</td><td>ACAS/Nessus, SCAP, OpenSSL audits</td></tr>
+        <tr><td><strong>Protocols &amp; services</strong></td><td>TLS versions, SSH ciphers, VPN cipher suites, IPSEC config</td><td>SSLyze, testssl.sh, Nmap scripts</td></tr>
+        <tr><td><strong>Certificates</strong></td><td>CA chain, expiry, algorithm type, key size, subject</td><td>Certificate scanners, PKI inventory tools</td></tr>
+        <tr><td><strong>Libraries &amp; dependencies</strong></td><td>OpenSSL version, BouncyCastle, NSS, PKCS#11 tokens</td><td>SBOM tools (Syft, Grype), code scanning</td></tr>
+        <tr><td><strong>Hardware crypto</strong></td><td>TPM versions, HSMs, PIV/CAC readers, crypto accelerators</td><td>Physical inspection, vendor documentation</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">4.2</span> Connecting CBOM to Your ACAS/Nessus Experience</div>
+    <div class="resume-link">
+      <div class="resume-icon">🔍</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience — ACAS, Nessus, DISA STIGs</div>
+        <p>You ran ACAS/Nessus across DARPA, FBI, and UN WFP environments. Nessus has plugin families specifically targeting weak cryptography: SSL/TLS cipher suite enumeration, expired/self-signed certificates, SSH weak algorithms, and deprecated protocol detection. Your existing scan infrastructure can be repurposed for CBOM population with the right plugin configuration.</p>
+      </div>
+    </div>
+    <p>Key Nessus plugin families for cryptographic inventory:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li><strong>Plugin 51192:</strong> SSL Certificate Cannot Be Trusted (algorithm/CA validation)</li>
+      <li><strong>Plugin 65821:</strong> SSL RC4 Cipher Suites Supported (deprecated ciphers)</li>
+      <li><strong>Plugin 83875:</strong> SSL/TLS Weak Cipher Suite detection</li>
+      <li><strong>Plugin 157288:</strong> TLS Version 1.0/1.1 Protocol Detection</li>
+      <li><strong>Custom policy:</strong> Configure compliance policy to flag RSA < 3072-bit and all ECC-based suites for PQC tracking</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">4.3</span> Risk Scoring for Migration Prioritization</div>
+    <p>Not all cryptographic assets carry equal risk. A risk matrix enables prioritizing which systems get PQC-migrated first based on data sensitivity and quantum exposure:</p>
+    <table class="data-table">
+      <thead><tr><th>Risk Factor</th><th>Weight</th><th>High Risk Example</th><th>Low Risk Example</th></tr></thead>
+      <tbody>
+        <tr><td>Data Sensitivity</td><td>40%</td><td>TS/SCI data, weapons systems telemetry</td><td>Public-facing web content</td></tr>
+        <tr><td>Data Longevity</td><td>30%</td><td>30-year infrastructure plans, identity records</td><td>Operational logs (90-day retention)</td></tr>
+        <tr><td>Algorithm Vulnerability</td><td>20%</td><td>RSA-1024, ECC P-256 for key exchange</td><td>AES-256 (quantum-safe as-is)</td></tr>
+        <tr><td>Network Exposure</td><td>10%</td><td>Internet-facing APIs, cross-agency links</td><td>Air-gapped classified enclaves</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <div class="callout-label">Director Action</div>
+      <p>Lead the DOW team in completing a risk-scored CBOM within the first 90 days. This becomes the migration roadmap and the artifact that justifies budget, timeline, and resource requests to agency leadership.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">4.4</span> Tools &amp; Frameworks for Cryptographic Discovery</div>
+    <div class="term-grid">
+      <div class="term-card"><div class="term">CISA PQC Toolkit</div><div class="def">Federal guidance documents, migration checklists, and sector-specific advisories for PQC readiness assessment.</div></div>
+      <div class="term-card"><div class="term">NIST NCCoE PQC Project</div><div class="def">NIST's National Cybersecurity Center of Excellence has published migration guides for TLS, email, VPN, and code signing.</div></div>
+      <div class="term-card"><div class="term">IBM CBOM Tools / CycloneDX</div><div class="def">Open standards for encoding CBOM in machine-readable format, enabling automated tracking across the enterprise.</div></div>
+      <div class="term-card"><div class="term">Open Quantum Safe (liboqs)</div><div class="def">Open-source library enabling testing of PQC algorithms in real protocols before production deployment. Useful for lab validation.</div></div>
+    </div>
+  </div>
+
+  <div class="knowledge-check" id="kc-4">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">During a DOW infrastructure audit, you discover a system using RSA-2048 for TLS but it only stores 30-day operational logs with no classified data. How should this be prioritized vs. a system using RSA-2048 to protect 25-year weapons acquisition records?</div>
+    <div class="kc-options">
+      <button class="kc-opt">Both systems are equal priority — all RSA must be replaced immediately</button>
+      <button class="kc-opt">The weapons acquisition system is higher priority due to data longevity and sensitivity</button>
+      <button class="kc-opt">The operational log system is higher priority because it is internet-facing</button>
+      <button class="kc-opt">Neither is urgent — quantum computers are 20+ years away</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-4"><span style="color:var(--accent3)">✓ Correct.</span> Risk-based prioritization weighs data sensitivity and longevity heavily. 25-year weapons records are an HNDL target today. 30-day logs have minimal long-term exposure. The acquisition system migrates first.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m3')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m4')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 5 ----
+m5: `
+<div class="page" id="page-m5">
+  <div class="module-header">
+    <div class="module-tag">Day 1 · Module 5</div>
+    <div class="module-title">DoD/Federal PQC <span>Policy &amp; Compliance</span></div>
+    <div class="module-meta"><span>⏱ 1 Hour</span><span>📍 4:00 – 5:00 PM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Summarize NSM-10 and its federal migration mandates</li>
+      <li>Explain CNSA 2.0 and its timelines for national security systems</li>
+      <li>Map PQC requirements to existing DoD RMF and CNSSI 1253 frameworks</li>
+      <li>Identify compliance gaps at DOW using NIST SP 800-208</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">5.1</span> NSM-10: The Executive Mandate</div>
+    <p><strong>National Security Memorandum 10</strong> (May 2022) directed all federal agencies to begin migrating to quantum-resistant cryptography. Key provisions:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li>Agencies must inventory all cryptographic systems within one year of NIST standards finalization</li>
+      <li>National security systems prioritized for migration by 2035</li>
+      <li>CISA and NSA designated as lead agencies for guidance</li>
+      <li>OMB directed to issue binding operational directives for civilian agencies</li>
+    </ul>
+    <p>Since NIST finalized FIPS 203/204/205 in <strong>August 2024</strong>, the inventory clock for federal agencies started. DOW is inside this mandate — your engagement directly supports NSM-10 compliance.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">5.2</span> CNSA 2.0: National Security Systems Timeline</div>
+    <p>The <strong>Commercial National Security Algorithm Suite 2.0</strong> (CNSA 2.0), published by NSA, sets specific algorithm requirements and timelines for National Security Systems (NSS) — classified, intelligence, and defense systems. The DOW project touches NSS environments.</p>
+    <table class="data-table">
+      <thead><tr><th>System Type</th><th>Algorithm Requirement</th><th>Target Date</th></tr></thead>
+      <tbody>
+        <tr><td>Software / Firmware</td><td>ML-DSA or SLH-DSA for code signing</td><td>2025 (ready now)</td></tr>
+        <tr><td>TLS / VPNs</td><td>ML-KEM-1024 preferred</td><td>2026 initial / 2033 mandatory</td></tr>
+        <tr><td>Secure Email</td><td>ML-KEM + ML-DSA</td><td>2026 initial / 2033 mandatory</td></tr>
+        <tr><td>Key Management</td><td>PQC algorithms mandatory</td><td>2030 target</td></tr>
+        <tr><td>Legacy / COTS</td><td>Vendor PQC roadmap required</td><td>2033 mandatory</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">5.3</span> Connecting to DoD RMF &amp; Your ATO Experience</div>
+    <div class="resume-link">
+      <div class="resume-icon">📋</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience — RMF, ATO, CNSSI 1253, JSIG</div>
+        <p>You led ATO packages, SSPs, SCTMs, and POA&Ms across DARPA and FBI. PQC migration is being integrated into the RMF process: cryptographic controls are being updated in NIST SP 800-53 Rev 6 (in progress), and CNSSI 1253 overlays for PQC are anticipated. Your RMF experience means you know exactly where these controls will live — in IA-7 (Cryptographic Key Establishment and Management), SC-8 (Transmission Confidentiality), SC-12 (Cryptographic Key Establishment), and SC-28 (Protection of Information at Rest).</p>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>NIST SP 800-53 Control</th><th>PQC Relevance</th><th>Migration Action</th></tr></thead>
+      <tbody>
+        <tr><td>SC-8 (Transmission Confidentiality)</td><td>TLS cipher suites</td><td>Update to ML-KEM hybrid suites</td></tr>
+        <tr><td>SC-12 (Key Management)</td><td>Key establishment algorithms</td><td>Migrate from RSA/ECDH to ML-KEM</td></tr>
+        <tr><td>SC-28 (Protection at Rest)</td><td>Encryption at rest</td><td>AES-256 already compliant; verify key wrapping</td></tr>
+        <tr><td>IA-7 (Authentication)</td><td>Digital signature algorithms</td><td>Migrate PKI/PIV to ML-DSA</td></tr>
+        <tr><td>SA-9 (Supply Chain)</td><td>Vendor crypto dependencies</td><td>Require vendor PQC roadmaps in contracts</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="knowledge-check" id="kc-5">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">NSM-10 triggered a federal cryptographic inventory requirement. When did the official inventory clock start for civilian agencies?</div>
+    <div class="kc-options">
+      <button class="kc-opt">January 2022, when NSM-10 was signed</button>
+      <button class="kc-opt">August 2024, when NIST finalized FIPS 203/204/205</button>
+      <button class="kc-opt">January 2025, start of the new fiscal year</button>
+      <button class="kc-opt">When a CRQC is publicly demonstrated</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-5"><span style="color:var(--accent3)">✓ Correct.</span> NSM-10 tied the inventory mandate to finalization of NIST standards. FIPS 203/204/205 were finalized in August 2024, starting the clock. This makes the DOW audit engagement an immediate priority.</div>
+  </div>
+
+  <div class="callout success">
+    <div class="callout-label">✓ Day 1 Complete</div>
+    <p>You have covered the quantum threat landscape, PQC algorithm families, NIST FIPS standards, cryptographic inventory methodology, and federal policy. Day 2 moves into application, your specific experience, the DOW audit methodology, and director-level leadership.</p>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m4')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m5')">BEGIN DAY 2 →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 6 ----
+m6: `
+<div class="page" id="page-m6">
+  <div class="module-header">
+    <div class="module-tag">Day 2 · Module 6</div>
+    <div class="module-title">PQC Migration <span>Planning &amp; Execution</span></div>
+    <div class="module-meta"><span>⏱ 2 Hours</span><span>📍 8:00 – 10:00 AM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Build a phased PQC migration roadmap for a federal agency</li>
+      <li>Address algorithm agility architecture in system design</li>
+      <li>Apply Ansible-based automation to cipher suite rollout</li>
+      <li>Manage vendor dependencies and COTS product PQC readiness</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">6.1</span> Phased Migration Framework</div>
+    <p>PQC migration cannot happen overnight across a large federal agency. The recommended approach is a four-phase model that balances urgency with operational stability:</p>
+    <table class="data-table">
+      <thead><tr><th>Phase</th><th>Timeframe</th><th>Activities</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-gold">Phase 1: Discover</span></td><td>0–6 months</td><td>CBOM build, asset inventory, algorithm enumeration, risk scoring</td><td>Cryptographic inventory report, risk-ranked asset list</td></tr>
+        <tr><td><span class="badge badge-blue">Phase 2: Plan</span></td><td>6–12 months</td><td>Migration roadmap, vendor assessments, budget request, test environment setup</td><td>PQC migration plan, procurement actions</td></tr>
+        <tr><td><span class="badge badge-purple">Phase 3: Pilot</span></td><td>12–24 months</td><td>Hybrid TLS deployment in test, PQC certificate issuance, monitoring tuning</td><td>Pilot results, lessons learned, updated SSPs</td></tr>
+        <tr><td><span class="badge badge-green">Phase 4: Migrate</span></td><td>24–60 months</td><td>Production rollout by risk tier, classical algorithm deprecation, ATO updates</td><td>Quantum-safe infrastructure, updated ATOs</td></tr>
+      </tbody>
+    </table>
+    <p>For the DOW engagement, you are entering in <strong>Phase 1</strong>. Your 2-day travel onboarding covers the current scope and infrastructure limitations — that is discovery. Your 90-day deliverable is the CBOM and risk-scored roadmap that kicks off Phase 2.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">6.2</span> Algorithm Agility: Building for the Future</div>
+    <p><strong>Cryptographic agility</strong> means designing systems so that cryptographic algorithms can be swapped without architectural redesign. This is a key lesson from the transition away from SHA-1 and 3DES — systems that hardcoded algorithms required complete rebuilds.</p>
+    <div class="callout purple">
+      <div class="callout-label">Architectural Principle</div>
+      <p>All new systems procured or developed under your directorship should have cryptographic algorithms abstracted to configuration — not hardcoded. This is now a requirement in NSA's guidance and should become a procurement standard in DOW contracts you influence.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">6.3</span> Automation: Ansible for PQC Rollout</div>
+    <div class="resume-link">
+      <div class="resume-icon">⚙️</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience — Ansible Automation at UN WFP</div>
+        <p>You automated security patches with Ansible at the UN WFP. For PQC migration, this same capability deploys OpenSSL 3.x (which includes experimental PQC support), updates Apache/Nginx TLS configurations to prioritize ML-KEM cipher suites, and rotates certificate configurations across endpoints at scale. Your automation background is a significant operational advantage.</p>
+      </div>
+    </div>
+    <p>Key Ansible tasks for PQC rollout:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li>Inventory TLS configurations across web servers (Apache, Nginx, IIS)</li>
+      <li>Push updated cipher suite priority lists (hybrid TLS: X25519Kyber768Draft00 + classical)</li>
+      <li>Update SSH daemon configurations to prefer ML-KEM-based key exchange</li>
+      <li>Deploy updated CA certificates and intermediate PKI chain updates</li>
+      <li>Validate deployment with post-check playbooks using OpenSSL s_client</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">6.4</span> Vendor &amp; COTS PQC Readiness</div>
+    <p>Much of DOW infrastructure will be commercial-off-the-shelf products. Before migration planning can complete, vendors must be assessed:</p>
+    <table class="data-table">
+      <thead><tr><th>Vendor/Product Type</th><th>PQC Status (2025)</th><th>Action Required</th></tr></thead>
+      <tbody>
+        <tr><td>Microsoft (Windows, Azure)</td><td><span class="badge badge-green">Active</span> — Hybrid TLS in Windows 11/Server 2025</td><td>Enable hybrid cipher suites via Group Policy</td></tr>
+        <tr><td>Palo Alto Networks</td><td><span class="badge badge-gold">In Progress</span> — PAN-OS PQC roadmap announced</td><td>Track roadmap; plan upgrade cycle</td></tr>
+        <tr><td>Zscaler</td><td><span class="badge badge-green">Active</span> — PQC-ready TLS in ZIA platform</td><td>Configure PQC cipher suite preferences</td></tr>
+        <tr><td>CrowdStrike</td><td><span class="badge badge-gold">In Progress</span> — Code signing migration underway</td><td>Await ML-DSA sensor signing deployment</td></tr>
+        <tr><td>Splunk</td><td><span class="badge badge-blue">Monitoring</span> — TLS configuration dependent on host</td><td>Ensure Splunk forwarders use PQC-enabled OpenSSL</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="knowledge-check" id="kc-6">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">What is "cryptographic agility" and why does it matter for PQC migration?</div>
+    <div class="kc-options">
+      <button class="kc-opt">The ability to use multiple algorithms simultaneously for performance</button>
+      <button class="kc-opt">Designing systems so cryptographic algorithms can be swapped via configuration rather than requiring architectural redesign</button>
+      <button class="kc-opt">The speed at which a PQC algorithm generates keys compared to RSA</button>
+      <button class="kc-opt">NIST's ability to update FIPS standards quickly when new threats emerge</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-6"><span style="color:var(--accent3)">✓ Correct.</span> Cryptographic agility means algorithms are configurable, not hardcoded — enabling migration to new standards (like PQC) without full system rebuilds. This is now a design requirement for federal systems.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m5')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m6')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 7 ----
+m7: `
+<div class="page" id="page-m7">
+  <div class="module-header">
+    <div class="module-tag">Day 2 · Module 7</div>
+    <div class="module-title">Quantum Risk in <span>Your Experience</span></div>
+    <div class="module-meta"><span>⏱ 2 Hours</span><span>📍 10:00 AM – 12:00 PM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Map every major role in your career to a specific quantum security concept</li>
+      <li>Articulate how your existing tools and frameworks apply to PQC readiness</li>
+      <li>Practice translating your background into Director-level quantum narrative</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">7.1</span> DARPA ISSM → Quantum Asset Inventory &amp; SAP Risk</div>
+    <div class="resume-link">
+      <div class="resume-icon">🔬</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">DARPA — Apr 2025 to Present</div>
+        <p><strong>Quantum Connection:</strong> Managing 32 systems including SAP environments is exactly the scope of a PQC audit. Your hardware/software asset inventories (Active Directory, virtualization, network infrastructure), physical data center inspections validating MAC addresses and firmware baselines, and ACAS/Nessus vulnerability pipelines are all directly transferable to cryptographic inventory methodology. DARPA's research missions also mean long-lived classified data — the highest HNDL risk category.</p>
+      </div>
+    </div>
+    <p><strong>Interview/Briefing narrative:</strong> "At DARPA, I managed the security posture for 32 systems across SAP environments. That infrastructure — much of it supporting long-lived classified research — is precisely the category of systems NSM-10 prioritizes for PQC migration. My asset inventory and continuous monitoring work at DARPA gave me the operational foundation for the cryptographic discovery process that a quantum risk audit requires."</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">7.2</span> FBI ISSO → Cryptographic Compliance &amp; ATO Migration</div>
+    <div class="resume-link">
+      <div class="resume-icon">⚖️</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">FBI — Aug 2024 to Apr 2025</div>
+        <p><strong>Quantum Connection:</strong> Enforcing TLS 1.2/1.3, AES-256, and MFA at FBI builds understanding of the cryptographic surface area that requires PQC migration. Your ATO package work through eMASS — SSPs, security assessments, POA&Ms — is the same RMF process that will document PQC migration as systems are reauthorized. Your 15% ATO cycle time reduction through automation directly supports the scale challenge of migrating hundreds of systems.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">7.3</span> UN WFP → Global PQC Implementation &amp; Automation</div>
+    <div class="resume-link">
+      <div class="resume-icon">🌍</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">UN World Food Programme — Dec 2019 to Jan 2024</div>
+        <p><strong>Quantum Connection:</strong> Global deployment across cloud and on-premises infrastructure with GDPR, ISO 27001, and NIST alignment. Your Ansible automation for patch deployment is directly applicable to PQC cipher suite rollout. Your integration of multiple compliance frameworks in a single organization mirrors the challenge of aligning NSM-10, CNSA 2.0, and CNSSI overlays at DOW. GDPR data protection impact assessments (DPIAs) are structurally similar to PQC cryptographic risk assessments.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">7.4</span> DHS CTEU → Threat Intelligence &amp; Adversarial Quantum Context</div>
+    <div class="resume-link">
+      <div class="resume-icon">🎯</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">DHS Counter Terrorism Unit — May 2017 to Dec 2018</div>
+        <p><strong>Quantum Connection:</strong> Your daily Intel report analysis for threat actor TTPs at CTEU directly contextualizes the nation-state quantum threat. China's Quantum Information Science (QIS) programs, Russia's cryptanalytic capabilities, and the intelligence community's awareness of foreign quantum computing investment are the same threat landscape you analyzed at DHS — now applied to cryptographic risk.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">7.5</span> NGA &amp; USMC → Classified Network Cryptographic Exposure</div>
+    <div class="resume-link">
+      <div class="resume-icon">🛰️</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">NGA + USMC — 2019</div>
+        <p><strong>Quantum Connection:</strong> Geospatial intelligence data (NGA) and military cyber operations (USMC) represent two of the highest-value HNDL targets. Your Splunk-based monitoring, APT detection, and C2 communication identification skills translate to detecting anomalous data exfiltration that could indicate HNDL activity — bulk encrypted traffic capture by adversaries preparing for future quantum decryption.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">7.6</span> Your Full Quantum-Ready Profile</div>
+    <table class="data-table">
+      <thead><tr><th>Quantum Skill</th><th>Source in Your Resume</th><th>Director Application</th></tr></thead>
+      <tbody>
+        <tr><td>Cryptographic asset discovery</td><td>DARPA asset inventories, ACAS scanning</td><td>CBOM construction methodology</td></tr>
+        <tr><td>RMF/ATO documentation</td><td>DARPA SSP/SCTM, FBI eMASS packages</td><td>PQC migration authorization packages</td></tr>
+        <tr><td>Automation at scale</td><td>UN WFP Ansible, FBI automation</td><td>Enterprise cipher suite rollout</td></tr>
+        <tr><td>Compliance framework integration</td><td>NIST, ISO 27001, GDPR, JSIG, CNSSI 1253</td><td>NSM-10 / CNSA 2.0 compliance mapping</td></tr>
+        <tr><td>Threat intelligence context</td><td>DHS CTEU Intel analysis</td><td>Quantum adversary threat briefings</td></tr>
+        <tr><td>Executive briefing</td><td>DARPA Congressional briefings, AO presentations</td><td>DOW C-suite and agency leadership briefings</td></tr>
+        <tr><td>Classified network security</td><td>DARPA SAP, FBI SIPRNet, NGA, USMC</td><td>NSS-tier PQC migration leadership</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m6')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m7')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 8 ----
+m8: `
+<div class="page" id="page-m8">
+  <div class="module-header">
+    <div class="module-tag">Day 2 · Module 8</div>
+    <div class="module-title">Infrastructure Audit <span>Methodology (DOW)</span></div>
+    <div class="module-meta"><span>⏱ 2 Hours</span><span>📍 1:00 – 3:00 PM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Conduct a structured site walkthrough for cryptographic risk discovery</li>
+      <li>Document findings in a CBOM-aligned audit report</li>
+      <li>Identify infrastructure limitations that complicate PQC migration</li>
+      <li>Deliver findings to DOW agency leadership as the Director</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">8.1</span> Pre-Site Preparation (Before You Travel)</div>
+    <p>Your onboarding involves 2 days of travel to different DOW sites to understand current scope and infrastructure limitations. Before each site visit:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li>Request network diagrams, system inventory lists, and existing SSPs/ATOs from the site POC</li>
+      <li>Review any existing Nessus/ACAS scan reports and open POA&Ms</li>
+      <li>Identify system owners, ISSO/ISSM contacts, and network engineers at the site</li>
+      <li>Prepare cryptographic discovery questionnaire (covered in 8.2)</li>
+      <li>Review CNSSI 1253 overlays and JSIG requirements applicable to site classification level</li>
+    </ul>
+    <div class="resume-link">
+      <div class="resume-icon">🏢</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience — DARPA Physical Inspections</div>
+        <p>At DARPA you performed physical data center inspections validating MAC addresses, IP schemas, subnet segmentation, firmware baselines, cross-domain solutions, and boundary protections. DOW site walkthroughs follow the same pattern — now with a specific focus on enumerating cryptographic dependencies at each boundary and system layer.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">8.2</span> Site Audit Interview Framework</div>
+    <p>For each system owner or technical POC you interview during site visits:</p>
+    <table class="data-table">
+      <thead><tr><th>Category</th><th>Questions to Ask</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Authentication</strong></td><td>What PKI / CA do you use? PIV/CAC required? What signature algorithm do certificates use? When do they expire?</td></tr>
+        <tr><td><strong>Data in Transit</strong></td><td>What TLS version is enforced? Which cipher suites are allowed? Any legacy protocols (TLS 1.0, SSLv3)? VPN vendor and version?</td></tr>
+        <tr><td><strong>Data at Rest</strong></td><td>What encryption is used for storage? AES key size? Who manages the keys? HSM in use?</td></tr>
+        <tr><td><strong>Key Management</strong></td><td>How are keys generated, stored, and rotated? Key escrow? Centralized KMS?</td></tr>
+        <tr><td><strong>Software/Firmware</strong></td><td>How is software verified before installation? Code signing in place? Firmware update mechanism?</td></tr>
+        <tr><td><strong>Vendor Dependencies</strong></td><td>What COTS products are used? Has the vendor published a PQC roadmap?</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">8.3</span> Common DOW Infrastructure Limitations to Anticipate</div>
+    <div class="callout warn">
+      <div class="callout-label">⚠ Expect These Challenges</div>
+      <p>Federal agency infrastructure often has significant constraints that complicate PQC migration. Document these as risk factors, not blockers — they become the basis for timeline negotiation and budget justification.</p>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Common Limitation</th><th>PQC Impact</th><th>Mitigation Strategy</th></tr></thead>
+      <tbody>
+        <tr><td>Legacy hardware (10+ years old)</td><td>Cannot run PQC algorithms efficiently; may not support new TLS</td><td>Schedule hardware refresh in migration roadmap</td></tr>
+        <tr><td>COTS with no PQC roadmap</td><td>Vendor lock-in on vulnerable algorithms</td><td>Contract language requiring PQC roadmap; identify replacements</td></tr>
+        <tr><td>Undocumented systems ("shadow IT")</td><td>CBOM incomplete; unknown cryptographic exposure</td><td>Network scanning + mandatory system registration</td></tr>
+        <tr><td>Certificate management gaps</td><td>Expired or manually tracked certificates delay migration</td><td>Deploy certificate lifecycle management (CLM) tool</td></tr>
+        <tr><td>Air-gapped networks</td><td>Cannot receive automated updates; manual migration required</td><td>Separate migration track with physical deployment procedures</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">8.4</span> Delivering Audit Findings to DOW Leadership</div>
+    <p>As Director, your site findings feed an executive-level deliverable. Structure your findings report as:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li><strong>Executive Summary:</strong> Quantum risk posture in plain language — Red/Yellow/Green dashboard</li>
+      <li><strong>CBOM Findings:</strong> Count of RSA/ECC dependencies by category (TLS, PKI, VPN, code signing)</li>
+      <li><strong>Risk-Ranked Asset List:</strong> Priority 1/2/3 migration tiers with rationale</li>
+      <li><strong>Infrastructure Limitations:</strong> Documented blockers with recommended remediation</li>
+      <li><strong>Migration Roadmap (Draft):</strong> Phased timeline tied to CNSA 2.0 milestones</li>
+      <li><strong>Budget Estimate:</strong> Order-of-magnitude resource requirements by phase</li>
+    </ul>
+    <div class="resume-link">
+      <div class="resume-icon">🎤</div>
+      <div class="resume-link-content">
+        <div class="resume-link-label">Your Experience — DARPA Congressional Briefings</div>
+        <p>You delivered executive-level briefings to DoD, IC stakeholders, and Congressional oversight entities at DARPA. DOW leadership briefings follow the same model: risk posture, mitigation strategy, and operational impact — now in the context of quantum security. Your experience briefing AOs (Authorizing Officials) means you already know how to translate technical risk into decision-relevant language for non-technical principals.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="knowledge-check" id="kc-8">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">During a DOW site visit you discover 15 critical systems with no documented cryptographic configuration — system owners say they "just work." What is the correct first action?</div>
+    <div class="kc-options">
+      <button class="kc-opt">Halt the audit and escalate to leadership that the site is non-compliant</button>
+      <button class="kc-opt">Document as unknown cryptographic exposure in the CBOM and schedule Nessus scans to enumerate algorithm usage</button>
+      <button class="kc-opt">Assume these systems use current-standard algorithms since they passed previous ATOs</button>
+      <button class="kc-opt">Remove them from scope — undocumented systems cannot be assessed</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-8"><span style="color:var(--accent3)">✓ Correct.</span> Undocumented systems represent unknown cryptographic exposure — they go into the CBOM as unknowns and get enumerated via scanning. Excluding them or assuming compliance would leave gaps in your quantum risk assessment.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m7')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m8')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 9 ----
+m9: `
+<div class="page" id="page-m9">
+  <div class="module-header">
+    <div class="module-tag">Day 2 · Module 9</div>
+    <div class="module-title">Director-Level Leadership <span>&amp; Client Delivery</span></div>
+    <div class="module-meta"><span>⏱ 1.5 Hours</span><span>📍 3:00 – 4:30 PM</span></div>
+  </div>
+  <div class="objective-box">
+    <h3>Learning Objectives</h3>
+    <ul>
+      <li>Define the Director's role within Square Peg's consulting structure</li>
+      <li>Lead a quantum safe practice spanning multiple engagement teams</li>
+      <li>Navigate federal client relationships as a consulting Director</li>
+      <li>Build and manage a team with quantum security expertise</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">9.1</span> Your Role at Square Peg</div>
+    <p>Square Peg is a public sector consulting firm that has pivoted heavily into quantum computing and quantum security over the last two years. As Director of Quantum Safe Solutions:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li>You own the <strong>DOW engagement</strong> — overseeing the infrastructure audit and quantum risk program</li>
+      <li>You are the <strong>practice lead</strong> — all of Square Peg's quantum work rolls up under you long-term</li>
+      <li>You represent Square Peg in <strong>client-facing delivery</strong> — you are the most senior technical voice on quantum to agency clients</li>
+      <li>You drive <strong>business development</strong> — your credibility and network (DARPA, FBI, IC) are a pipeline asset for new engagements</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">9.2</span> Managing a Consulting Practice: Key Differences from Government</div>
+    <table class="data-table">
+      <thead><tr><th>Area</th><th>Government (Your Background)</th><th>Consulting (New Context)</th></tr></thead>
+      <tbody>
+        <tr><td>Success Metric</td><td>Mission effectiveness, ATO approval, compliance</td><td>Client satisfaction, deliverable quality, repeat business</td></tr>
+        <tr><td>Timeline Pressure</td><td>Federal budget cycles, ATO deadlines</td><td>Contract SOW milestones, billing periods</td></tr>
+        <tr><td>Stakeholder Management</td><td>AOs, ISSMs, chain of command</td><td>COR (Contracting Officer's Rep), agency CISO, PM office</td></tr>
+        <tr><td>Documentation</td><td>SSPs, ATOs, POA&Ms for compliance</td><td>Deliverables tied to CLIN/SOW items; billable artifacts</td></tr>
+        <tr><td>Risk Tolerance</td><td>Risk-averse; compliance-driven</td><td>Risk-managed; results-driven within compliance constraints</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">9.3</span> Building the Quantum Safe Practice</div>
+    <p>Your long-term mandate is to build Square Peg's quantum practice. This means:</p>
+    <div class="callout purple">
+      <div class="callout-label">Practice Building Priorities</div>
+      <p><strong>Talent:</strong> Recruit or develop staff with PQC knowledge. Target backgrounds: cryptography engineers, RMF specialists, network security architects. Build a team with depth in the algorithm layer and the compliance layer.<br><br><strong>Methodology:</strong> Standardize the CBOM-to-roadmap process into a repeatable Square Peg methodology that can be deployed across engagements beyond DOW.<br><br><strong>Credibility:</strong> Publish thought leadership, speak at federal security conferences (FedScoop, DHS Summit), engage with NIST NCCoE working groups. Your clearance and IC background make you a distinctive voice.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">9.4</span> Clearance as a Consulting Asset</div>
+    <p>The job posting noted clearance is preferred but not required. Your <strong>Top Secret/SCI with CI and Full Scope polygraphs</strong> is a significant differentiator in the federal consulting market. In practice:</p>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2">
+      <li>It enables access to classified threat briefings that inform the quantum risk picture</li>
+      <li>It allows Square Peg to pursue NSS-tier engagements that competitors without cleared staff cannot bid</li>
+      <li>It signals IC-level trust to agency clients who are evaluating consulting partners</li>
+      <li>It supports the DOW engagement specifically — DOW works with classified programs that may surface during the audit</li>
+    </ul>
+  </div>
+
+  <div class="knowledge-check" id="kc-9">
+    <div class="kc-label">Knowledge Check</div>
+    <div class="kc-question">A DOW program manager pushes back on your 18-month CBOM timeline, insisting it should be done in 60 days to meet an OMB reporting deadline. As Director, what is the right response?</div>
+    <div class="kc-options">
+      <button class="kc-opt">Agree to 60 days and figure it out — the client is always right</button>
+      <button class="kc-opt">Refuse — 60 days is impossible and you won't compromise the methodology</button>
+      <button class="kc-opt">Propose a phased approach: a high-priority system subset delivered in 60 days for OMB reporting, with the full CBOM on the original timeline</button>
+      <button class="kc-opt">Escalate immediately to Square Peg leadership to renegotiate the contract</button>
+    </div>
+    <div class="kc-feedback" id="kc-fb-9"><span style="color:var(--accent3)">✓ Correct.</span> Phased delivery solves the client's actual problem (OMB deadline) while protecting methodology integrity. This is the Director-level response: find the solution that meets the client's real need without compromising the work.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m8')">← BACK</button>
+    <button class="btn btn-complete" onclick="markDone('m9')">COMPLETE & CONTINUE →</button>
+  </div>
+</div>`,
+
+// ---- MODULE 10 ----
+m10: `
+<div class="page" id="page-m10">
+  <div class="module-header">
+    <div class="module-tag">Day 2 · Module 10</div>
+    <div class="module-title">Capstone: <span>Strategy Synthesis</span></div>
+    <div class="module-meta"><span>⏱ 30 Minutes</span><span>📍 4:30 – 5:00 PM</span></div>
+  </div>
+
+  <div class="callout success" style="margin-bottom:32px">
+    <div class="callout-label">✓ Training Complete</div>
+    <p>You have completed all 16 hours of the Director of Quantum Safe Solutions training program. This capstone synthesizes everything into the core frameworks you will use from day one at Square Peg.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">10.1</span> Your Core Quantum Framework</div>
+    <table class="data-table">
+      <thead><tr><th>Concept</th><th>What You Know</th><th>How You Apply It</th></tr></thead>
+      <tbody>
+        <tr><td>HNDL Threat</td><td>Adversaries collecting encrypted data now for future quantum decryption</td><td>Justifies urgency of DOW audit — not a future problem, a current risk</td></tr>
+        <tr><td>FIPS 203 (ML-KEM)</td><td>PQC replacement for RSA/ECDH in TLS, VPNs, key exchange</td><td>Primary target for DOW network infrastructure migration</td></tr>
+        <tr><td>FIPS 204 (ML-DSA)</td><td>PQC replacement for RSA/ECDSA in PKI, certificates, signing</td><td>DOW PKI, PIV authentication, code signing migration</td></tr>
+        <tr><td>FIPS 205 (SLH-DSA)</td><td>Hash-based backup signature standard, highest assurance</td><td>DOW root CA and offline signing key migration</td></tr>
+        <tr><td>CBOM</td><td>Cryptographic inventory of all algorithms, certs, protocols</td><td>First 90-day deliverable for DOW engagement</td></tr>
+        <tr><td>NSM-10 / CNSA 2.0</td><td>Federal mandate and NSS-specific timelines</td><td>Compliance framework driving DOW client urgency and budget</td></tr>
+        <tr><td>Hybrid Cryptography</td><td>Classical + PQC simultaneously during transition</td><td>Migration strategy that maintains backward compatibility</td></tr>
+        <tr><td>Crypto Agility</td><td>Algorithm-configurable architecture</td><td>Procurement and design standard for new DOW systems</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">10.2</span> Your First 90 Days at Square Peg</div>
+    <ul style="color:var(--text-muted);font-size:14px;padding-left:24px;margin-bottom:16px;line-height:2.2">
+      <li><strong>Days 1–14:</strong> Site visits to DOW locations — apply Module 8 audit methodology; document infrastructure limitations; build rapport with agency POCs</li>
+      <li><strong>Days 15–30:</strong> Synthesize site findings into preliminary CBOM; identify Priority 1 systems (highest HNDL risk); brief Square Peg leadership</li>
+      <li><strong>Days 31–60:</strong> Draft migration roadmap Phase 1; deliver preliminary findings to DOW leadership; identify infrastructure gaps requiring procurement action</li>
+      <li><strong>Days 61–90:</strong> Finalize CBOM report; deliver executive briefing to DOW C-suite; propose Phase 2 engagement scope</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="section-num">10.3</span> Director Talking Points — Any Briefing</div>
+    <div class="callout">
+      <div class="callout-label">Core Narrative</div>
+      <p>"The quantum threat to DOW is not theoretical and it is not 20 years away. Foreign adversaries are collecting your encrypted traffic today — the Harvest-Now-Decrypt-Later threat means your most sensitive long-lived data is already at risk. NSM-10 and CNSA 2.0 give us the policy mandate. NIST has given us the algorithms. My job is to take your current cryptographic posture — every certificate, every VPN, every key — map it against that risk, and build the roadmap to get you to quantum-safe before the window closes."</p>
+    </div>
+  </div>
+
+  <div class="cert-banner">
+    <h2>⚛ Training Complete</h2>
+    <p>Reginald L. Bullock II has completed the 2-Day, 16-Hour<br>Director of Quantum Safe Solutions Training Program</p>
+    <p style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text-dim);margin-bottom:0">Proceed to the examination to earn your completion certificate.</p>
+    <br>
+    <a href="exam.html" class="btn btn-primary" style="display:inline-block;text-decoration:none;">PROCEED TO EXAM →</a>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goTo('m9')">← BACK</button>
+    <div></div>
+  </div>
+</div>`
+  };
+
+  Object.values(pages).forEach(html => {
+    main.insertAdjacentHTML('beforeend', html);
+  });
+}
+
+// INIT
+renderPages();
+buildNav();
+updateNav();
+
+// init knowledge checks
+setTimeout(() => {
+  kc('1', 1); kc('2', 2); kc('3', 2); kc('4', 1);
+  kc('5', 1); kc('6', 1); kc('8', 1); kc('9', 2);
+}, 100);
+</script>
+</body>
+</html>
